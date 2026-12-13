@@ -26,6 +26,12 @@ object ChangelogCatalog {
 
     val releases: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            versionName = "1.6.0",
+            versionCode = 11,
+            releaseDate = LocalDate.of(2026, 12, 13),
+            highlightsRes = R.array.changelog_1_6_0,
+        ),
+        ChangelogRelease(
             versionName = "1.5.0",
             versionCode = 10,
             releaseDate = LocalDate.of(2026, 11, 16),

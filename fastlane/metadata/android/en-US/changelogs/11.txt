@@ -1,0 +1,5 @@
+A light button highlights the main timer action. Reset and Skip now have icons and borders to distinguish them from other text.
+
+The new app icon echoes the wave in the countdown.
+
+No accounts, no cloud, no ads, no tracking.

@@ -219,6 +219,11 @@
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_current_badge">Current</string>
 
+    <string-array name="changelog_1_6_0">
+        <item>A light button highlights the main timer action. Reset and Skip now have icons and borders to distinguish them from other text.</item>
+        <item>The new app icon echoes the wave in the countdown.</item>
+    </string-array>
+
     <string-array name="changelog_1_5_0">
         <item>The Timer screen has a new button, next to the cycle dots, to keep the screen always on, even unplugged. When it is on it lights up in the colour of the phase. Switch it off and everything is as before: plugged in, the screen still stays on.</item>
     </string-array>
