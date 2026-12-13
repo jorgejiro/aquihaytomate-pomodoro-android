@@ -8,14 +8,14 @@
 
 ## 1. Estética general
 
-Fondo negro, un círculo de líquido rojo que se vacía, y nada más. La app no tiene tarjetas, ni sombras, ni botones con relleno, ni iconografía decorativa. Los controles son texto en mayúsculas. La única forma con presencia es el tomate.
+Fondo negro y un círculo de líquido que se vacía. En el temporizador, los botones neutros y redondeados distinguen las acciones de la información sin competir con el color de la fase.
 
 **Referencias que sí:** paneles de instrumentos, cronómetros de laboratorio, tipografía suiza sobre negro.
 **Referencias que no:** Material 3 Expressive, botones píldora gigantes, ilustraciones, gamificación, emojis en la UI.
 
 Tres reglas que resuelven el 90 % de las dudas:
 
-1. **Si dudas entre poner una caja o no ponerla, no la pongas.** Un `Text` con área táctil de 48 dp es un botón perfectamente válido.
+1. **Las acciones del temporizador tienen forma de botón.** La fase y la próxima sesión son texto informativo. El tomate conserva el atajo de la acción principal.
 2. **El color solo lo lleva la información.** El rojo (o el ámbar) es el estado del temporizador y los datos de las gráficas. Todo lo demás es negro, hueso o gris.
 3. **Un solo elemento por pantalla puede ser grande.** En Temporizador es el tomate; en Estadísticas, las cifras de hoy. Lo demás baja de escala.
 
@@ -144,8 +144,8 @@ Se añade `res/raw/licenses_ofl.txt` con la licencia y una fila **Licencias** en
 | `displayStat` | Space Grotesk Bold | 34 sp | −0,8 | Cifras de «Hoy» y racha |
 | `titleScreen` | Inter SemiBold | 28 sp | −0,4 | Títulos de onboarding |
 | `phaseLabel` | Inter SemiBold | 13 sp | **+3,2** | `ENFOQUE`, `DESCANSO` |
-| `controlLabelLarge` | Inter Medium | 19 sp | +1,8 | `PAUSAR`, `INICIAR`: el control primario del temporizador |
-| `controlLabel` | Inter Medium | 15 sp | +1,4 | Controles secundarios: `REINICIAR`, `SIGUIENTE` del onboarding |
+| `controlLabelLarge` | Inter Medium | 19 sp | 0 en botones | Acción principal del temporizador |
+| `controlLabel` | Inter Medium | 15 sp | +1,4 (0 en botones del temporizador) | Reiniciar, Saltar y controles del onboarding |
 | `tabLabel` | Inter Medium | 12 sp | +1,2 | Pestañas superiores |
 | `sectionLabel` | Inter Medium | 10 sp | +1,6 | Cabeceras de sección, en mayúsculas |
 | `rowLabel` | Inter Regular | 15 sp | 0 | Etiqueta de fila de ajustes |
@@ -208,9 +208,9 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 │                                      │  28 dp
 │              E N F O Q U E           │  phaseLabel · TomateBright
 │                                      │  ← aire elástico, peso 0,675 (mínimo 10 dp)
-│             ❚❚  P A U S A R          │  controlLabelLarge · alto táctil 56 dp
-│                                      │
-│      R E I N I C I A R   S A L T A R │  controlLabel · TextPrimary · fila de 48 dp
+│    (          ❚❚ Pausar          )   │  fondo hueso, texto negro · mínimo 56 dp
+│                                      │  10 dp
+│    ( ↺ Reiniciar )   ( ▸│ Saltar )   │  fondo oscuro y borde · mínimo 48 dp
 │                                      │  ← el mismo aire, peso 0,675 → el grupo va centrado
 │      SIGUIENTE: DESCANSO · 5 MIN     │  sectionLabel · TextMuted · hueco de 20 dp
 │                                      │  16 dp
@@ -227,8 +227,8 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 | Línea de superficie | 1,5 dp en `SurfaceHighlight`, alpha 0,9 |
 | Tomate → etiqueta de fase | 28 dp |
 | Etiqueta → control primario | **elástico**: la mitad del aire sobrante, con un mínimo de 10 dp. En horizontal, 20 dp fijos |
-| Control primario | `controlLabelLarge`, alto táctil **56 dp**, ancho `wrap`, ripple sin límites, **sin fondo** |
-| Controles secundarios | `REINICIAR` y `SALTAR` en una fila, `controlLabel` en **`TextPrimary`**, **en mayúsculas igual que el primario**, gap 24 dp, en un hueco de 48 dp reservado siempre; entran con `fadeIn(150 ms)`. Van en el mismo tinte que el primario a propósito: en `TextMuted` se leían como deshabilitados, y en una pantalla sin cajas el color es la única señal de que algo se puede pulsar. La jerarquía la marcan el tamaño y el glifo |
+| Control primario | Botón redondeado de hasta 320 dp de ancho y 56 dp de alto mínimo. Fondo `TextPrimary`, texto e icono de 24 dp en `BackgroundVoid`. Etiqueta en su forma natural. |
+| Controles secundarios | Reiniciar y Saltar: botones redondeados con fondo `SurfacePressed`, borde de 1 dp en `TextMuted`, texto e icono de 20 dp en `TextPrimary`. Fila reservada de 48 dp como mínimo; 10 dp entre botones y entre filas. |
 | «Siguiente» | `sectionLabel` `TextMuted` vía `SectionLabel`, hueco de 20 dp reservado, 16 dp por encima de los puntos |
 | Puntos de ciclo | 7 dp Ø, gap 10 dp. Completado: relleno `phase.bright`. Actual: anillo de 1,5 dp `phase.bright` + relleno al 25 %. Pendiente: anillo de 1 dp `TextGhost` |
 | `2/4` | `numberSmall` `TextMuted`, 12 dp a la derecha del último punto |
@@ -723,12 +723,12 @@ El copy se escribe **para una pantalla de reloj**, que muestra título y cuerpo 
 | Asset | Fichero | Especificación |
 |---|---|---|
 | Icono adaptativo — fondo | `drawable/ic_launcher_background.xml` | 108 × 108 dp. **Es el cuerpo del tomate**: degradado lineal `#FF5240 → #B4241A` a 135° llenando el lienzo entero, para que la máscara del launcher sea la que da forma a la fruta |
-| Icono adaptativo — primer plano | `drawable/ic_launcher_foreground.xml` | 108 × 108 dp, arte dentro de la zona segura de 66 dp: **el dial del reloj, las dos agujas, el rabillo, el cáliz de 3 hojas y el brillo** blanco al 20 % arriba a la izquierda, más una sombra al 18 % bajo el cáliz. El cuerpo va en la capa de fondo |
+| Icono adaptativo — primer plano | `drawable/ic_launcher_foreground.xml` | Cáliz verde con sombra, círculo granate y líquido hueso con una onda. Arte dentro de la zona segura de 66 dp. |
 
 > **El fondo del icono es la fruta, no una placa.** Hasta la 1.1.0 el fondo era casi negro y el tomate se dibujaba pequeño dentro del primer plano, en la zona segura de 66 dp. Sobre cualquier fondo de pantalla que no fuera negro eso se leía como una pegatina negra con un tomate dentro, porque el launcher **siempre** pinta la capa de fondo y **siempre** recorta las dos con su propia máscara —círculo en Pixel, squircle en One UI—: no hay forma de publicar un icono con silueta libre. La única salida es que la placa sea el propio tomate. El cáliz lleva una sombra al 18 % porque verde y rojo son complementarios de luminancia parecida y sin ella las hojas se aplastan contra el cuerpo.
 
-> **Desde la 1.3 la fruta es además un dial, y marca las 5:05.** Quitar la placa dejó el icono sin contorno —la silueta la dibujaba el recorte del launcher, no el icono— y además no decía en ningún momento que la app fuera un temporizador. Dibujar el dial *dentro* arregla las dos cosas de una vez: cierra la forma por dentro y se lee como reloj. La aguja **corta y gruesa marca las cinco, que son los 25 min de enfoque**; la **larga y fina marca la una, los 5 min del descanso corto**. Son cápsulas de grosor constante —2,6 y 4,2, largos 25,5 y 18,5— con remache de radio 3,6: dibujadas como polígonos que se estrechan, las dos nacían anchas en el eje y el centro salía abultado. **No hay marca a las 12**: caería debajo del tallo y sería tinta invisible, así que el rabillo hace de doce. Las siete direcciones que se descartaron están renderizadas en `docs/propuestas-icono/`; el razonamiento, en `docs/decisions/014-*`.
-| Icono monocromo | `drawable/ic_launcher_monochrome.xml` | 108 × 108 dp, **un solo path blanco** con el reloj **calado** por winding `nonZero`. Obligatorio para iconos temáticos en Android 13+. Cuidado al tocarlo: dos agujeros que se solapen suman winding −2 y la intersección se vuelve a rellenar, así que cáliz y tallo van fundidos en un contorno y las agujas arrancan en radio 3,75 para no cruzarse — el blanco que queda entre ellas *es* el remache |
+> **Contraste:** el líquido sustituye al reloj de la [decisión 014](decisions/014-el-icono-lleva-el-dial-de-un-reloj.md). La onda identifica la cuenta atrás sin depender de marcas pequeñas.
+| Icono monocromo | `drawable/ic_launcher_monochrome.xml` | Silueta de tomate con el líquido calado mediante `evenOdd`, para conservar la onda con el tinte del sistema. |
 | `mipmap-anydpi/ic_launcher.xml` | | `<adaptive-icon>` con `<background>`, `<foreground>` y **`<monochrome>`** |
 | Icono de notificación | `drawable/ic_notif_tomate.xml` | 24 × 24 dp, **máscara alfa pura** (el sistema lo tiñe de blanco). Silueta simplificada, sin agujeros finos |
 | Splash | `drawable/ic_splash_tomate.xml` | Lienzo 288 × 288 dp con el arte en 192 × 192 dp centrado |
@@ -769,7 +769,7 @@ Sin `windowSplashScreenIconBackgroundColor`: el tomate flota directamente sobre 
 | `LiquidTomato` | El círculo que se drena: hueco, dos ondas, línea de superficie y contorno. El corazón visual de la app |
 | `LiquidCountdown` | `LiquidTomato` más los dos `Text` superpuestos que producen los dígitos en negativo. Con `onClick`, el círculo entero es el control primario |
 | `PhaseLabel` | `ENFOQUE` / `DESCANSO` / `DESCANSO LARGO` / `¡TIEMPO!` con tracking amplio y color de fase |
-| `TextControl` | Control sin caja: glifo + etiqueta **siempre en mayúsculas**, alto táctil configurable (48 dp por defecto), ripple sin límites. Base de `INICIAR`/`PAUSAR`/`REINICIAR`. El glifo se dibuja al 72 % del `fontSize` del estilo, así que crece con él |
+| `TextControl` | Control de texto en mayúsculas sin contenedor para otras pantallas. El temporizador usa `TimerButton` (§5.1). |
 | `RefreshPermissionsOnResume` | Relee el estado de los dos permisos en cada `ON_RESUME`. Lo comparten Ajustes y la página de permisos del onboarding |
 | `CycleDots` | Fila de N puntos (completado / actual / pendiente) más el contador `2/4` |
 | `TopTabBar` | Tres pestañas de texto con subrayado animado |

@@ -1,20 +1,30 @@
 package com.jjrapps.aquihaytomate.ui.timer
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -22,27 +32,31 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jjrapps.aquihaytomate.R
 import com.jjrapps.aquihaytomate.domain.model.SlotType
 import com.jjrapps.aquihaytomate.domain.model.TimerStatus
 import com.jjrapps.aquihaytomate.domain.usecase.TimerMath
-import com.jjrapps.aquihaytomate.ui.common.ControlGlyph
 import com.jjrapps.aquihaytomate.ui.common.CycleDots
 import com.jjrapps.aquihaytomate.ui.common.LiquidCountdown
 import com.jjrapps.aquihaytomate.ui.common.PhaseLabel
 import com.jjrapps.aquihaytomate.ui.common.ScreenAlwaysOnToggle
-import com.jjrapps.aquihaytomate.ui.common.TextControl
 import com.jjrapps.aquihaytomate.ui.common.phaseLabelRes
 import com.jjrapps.aquihaytomate.ui.common.phaseNameRes
 import com.jjrapps.aquihaytomate.ui.theme.AquiHayTomateTheme
+import com.jjrapps.aquihaytomate.ui.theme.BackgroundVoid
+import com.jjrapps.aquihaytomate.ui.theme.ControlLabel
 import com.jjrapps.aquihaytomate.ui.theme.ControlLabelLarge
+import com.jjrapps.aquihaytomate.ui.theme.SurfacePressed
 import com.jjrapps.aquihaytomate.ui.theme.SectionLabelStyle
 import com.jjrapps.aquihaytomate.ui.theme.TextMuted
 import com.jjrapps.aquihaytomate.ui.theme.TextPrimary
@@ -77,8 +91,8 @@ private val SECONDARY_ROW_HEIGHT = 48.dp
 /** Reserved the same way for the "up next" line, which is absent while ringing. */
 private val NEXT_UP_HEIGHT = 20.dp
 
-/** Wide enough that RESET and SKIP read as two controls rather than as one long label. */
-private val SECONDARY_GAP = 24.dp
+private val BUTTON_GAP = 10.dp
+private val CONTROL_WIDTH = 320.dp
 
 /**
  * Landscape sizing. The tomato takes this much of the height it is offered — enough to stay the biggest
@@ -90,7 +104,7 @@ private val LANDSCAPE_TOMATO_MIN = 140.dp
 private val LANDSCAPE_COLUMN_GAP = 24.dp
 
 /** Replaces the elastic weight of portrait: there is no spare height to distribute. */
-private val LANDSCAPE_CONTROLS_TO_NEXT = 20.dp
+private val LANDSCAPE_CONTROLS_TO_NEXT = 10.dp
 
 /**
  * How the free vertical space is spent in portrait.
@@ -216,17 +230,10 @@ private fun TimerBlock(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(vertical = CONTROLS_MIN_GAP),
         ) {
-            TextControl(
-                label = primaryLabel,
-                onClick = onPrimaryClick,
-                glyph = state.primaryControl.glyph,
-                style = ControlLabelLarge,
-                height = PRIMARY_HEIGHT,
-            )
-
-            SecondaryControls(
-                showReset = state.showReset,
-                showSkip = state.showSkip,
+            TimerControls(
+                state = state,
+                primaryLabel = primaryLabel,
+                onPrimaryClick = onPrimaryClick,
                 onResetClick = onResetClick,
                 onSkipClick = onSkipClick,
             )
@@ -311,17 +318,10 @@ private fun TimerBlockLandscape(
             PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
 
             Spacer(Modifier.height(PHASE_TO_CONTROL))
-            TextControl(
-                label = primaryLabel,
-                onClick = onPrimaryClick,
-                glyph = state.primaryControl.glyph,
-                style = ControlLabelLarge,
-                height = PRIMARY_HEIGHT,
-            )
-
-            SecondaryControls(
-                showReset = state.showReset,
-                showSkip = state.showSkip,
+            TimerControls(
+                state = state,
+                primaryLabel = primaryLabel,
+                onPrimaryClick = onPrimaryClick,
                 onResetClick = onResetClick,
                 onSkipClick = onSkipClick,
             )
@@ -345,53 +345,80 @@ private fun TimerBlockLandscape(
     }
 }
 
-/**
- * `REINICIAR` and `SALTAR`, side by side under the primary control.
- *
- * The two of them plus the primary are the three things there are to do with a running pomodoro, and the
- * screen used to offer only two — reset was there, skip was reachable from the notification alone. They
- * share the row rather than stacking so the whole cluster stays one glance wide; both are `controlLabel`
- * in `TextPrimary`, the same ink as the primary. `TextMuted` read as disabled — a greyed-out label in a
- * screen with no boxes has nothing else to say "you can press me". The step below the primary is carried
- * by size and by the glyph, which is enough.
- *
- * The row keeps its height even when both are hidden, so the tomato above it never moves.
- */
 @Composable
-private fun SecondaryControls(
-    showReset: Boolean,
-    showSkip: Boolean,
+private fun TimerControls(
+    state: TimerUiState.Success,
+    primaryLabel: String,
+    onPrimaryClick: () -> Unit,
     onResetClick: () -> Unit,
     onSkipClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.height(SECONDARY_ROW_HEIGHT),
-        horizontalArrangement = Arrangement.spacedBy(SECONDARY_GAP),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = Modifier.widthIn(max = CONTROL_WIDTH).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(BUTTON_GAP),
     ) {
-        AnimatedVisibility(
-            visible = showReset,
-            enter = fadeIn(tween(CONTROL_FADE_MS)),
-            exit = fadeOut(tween(CONTROL_FADE_MS)),
-        ) {
-            TextControl(
-                label = stringResource(R.string.control_reset),
-                onClick = onResetClick,
-                color = TextPrimary,
-            )
-        }
+        TimerButton(
+            label = primaryLabel,
+            icon = if (state.primaryControl == PrimaryControl.PAUSE) {
+                R.drawable.ic_notif_pause
+            } else {
+                R.drawable.ic_notif_play
+            },
+            onClick = onPrimaryClick,
+            primary = true,
+        )
 
-        AnimatedVisibility(
-            visible = showSkip,
-            enter = fadeIn(tween(CONTROL_FADE_MS)),
-            exit = fadeOut(tween(CONTROL_FADE_MS)),
+        // Reserve both slots during fades so the tomato and the remaining action stay put.
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = SECONDARY_ROW_HEIGHT),
+            horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
         ) {
-            TextControl(
-                label = stringResource(R.string.control_skip),
-                onClick = onSkipClick,
-                color = TextPrimary,
-            )
+            AnimatedVisibility(
+                visible = state.showReset,
+                modifier = Modifier.weight(1f),
+                enter = fadeIn(tween(CONTROL_FADE_MS)),
+                exit = fadeOut(tween(CONTROL_FADE_MS)),
+            ) {
+                TimerButton(stringResource(R.string.control_reset), R.drawable.ic_notif_reset, onResetClick)
+            }
+            AnimatedVisibility(
+                visible = state.showSkip,
+                modifier = Modifier.weight(1f),
+                enter = fadeIn(tween(CONTROL_FADE_MS)),
+                exit = fadeOut(tween(CONTROL_FADE_MS)),
+            ) {
+                TimerButton(stringResource(R.string.control_skip), R.drawable.ic_notif_skip, onSkipClick)
+            }
         }
+    }
+}
+
+@Composable
+private fun TimerButton(
+    label: String,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+    primary: Boolean = false,
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (primary) PRIMARY_HEIGHT else SECONDARY_ROW_HEIGHT),
+        shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (primary) TextPrimary else SurfacePressed,
+            contentColor = if (primary) BackgroundVoid else TextPrimary,
+        ),
+        border = if (primary) null else BorderStroke(1.dp, TextMuted),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(if (primary) 24.dp else 20.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = if (primary) ControlLabelLarge else ControlLabel,
+            letterSpacing = 0.sp,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -431,9 +458,6 @@ private val PrimaryControl.labelRes: Int
         PrimaryControl.START_BREAK -> R.string.control_start_break
         PrimaryControl.BACK_TO_WORK -> R.string.control_back_to_work
     }
-
-private val PrimaryControl.glyph: ControlGlyph
-    get() = if (this == PrimaryControl.PAUSE) ControlGlyph.PAUSE else ControlGlyph.PLAY
 
 /**
  * What a screen reader announces for the tomato: the phase, how far along the slot is, and the time
