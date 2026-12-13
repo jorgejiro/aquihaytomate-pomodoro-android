@@ -216,6 +216,11 @@
     <string name="changelog_title">Novedades</string>
     <string name="changelog_current_badge">Actual</string>
 
+    <string-array name="changelog_1_6_0">
+        <item>El temporizador destaca la acción principal con un botón claro. Reiniciar y Saltar tienen iconos y bordes para distinguirlos del texto.</item>
+        <item>El nuevo icono de la aplicación muestra la misma onda que la cuenta atrás.</item>
+    </string-array>
+
     <string-array name="changelog_1_5_0">
         <item>La pantalla del temporizador tiene un botón nuevo, junto a los puntos del ciclo, para mantener la pantalla siempre encendida aunque el móvil no esté enchufado. Cuando está activado se ilumina en el color de la fase. Al apagarlo todo vuelve a ser como antes: enchufado, la pantalla sigue encendida.</item>
     </string-array>

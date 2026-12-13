@@ -16,6 +16,13 @@ reutilizar ni bajando la versión.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.6.0] — 2026-12-13 (versionCode 11)
+
+### Cambiado
+
+- El temporizador destaca la acción principal con un botón claro. Reiniciar y Saltar tienen iconos y bordes para distinguirlos del texto.
+- El nuevo icono de la aplicación muestra la misma onda que la cuenta atrás.
+
 ## [1.5.0] — 2026-11-16 (versionCode 10)
 
 Un botón para que la pantalla no se apague, también lejos del cargador.

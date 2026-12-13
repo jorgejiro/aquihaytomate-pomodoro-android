@@ -1,0 +1,5 @@
+El temporizador destaca la acción principal con un botón claro. Reiniciar y Saltar tienen iconos y bordes para distinguirlos del texto.
+
+El nuevo icono de la aplicación muestra la misma onda que la cuenta atrás.
+
+Sin cuentas, sin nube, sin anuncios y sin seguimiento.

@@ -24,13 +24,13 @@ PKG = "com.jjrapps.aquihaytomate"
 TEXTOS = {
     "es": {"temporizador": "TEMPORIZADOR", "estadisticas": "ESTADÍSTICAS", "ajustes": "AJUSTES",
            "idioma": "Idioma", "eleccion": "Español",
-           "pausar": "PAUSAR", "descanso": "DESCANSO", "duraciones": "DURACIONES",
+           "pausar": "Pausar", "descanso": "DESCANSO", "duraciones": "DURACIONES",
            "hoy": "HOY", "racha": "mejor racha", "fin": "¡TIEMPO!", "descartar": "Descartar"},
     # «fin» es el texto completo a propósito: en inglés, «TIME» es subcadena de «TIMER», el nombre de la
     # pestaña, así que esperar por «TIME» se cumple sin que la pantalla de fin haya llegado.
     "en": {"temporizador": "TIMER", "estadisticas": "STATISTICS", "ajustes": "SETTINGS",
            "idioma": "Language", "eleccion": "English",
-           "pausar": "PAUSE", "descanso": "BREAK", "duraciones": "DURATIONS",
+           "pausar": "Pause", "descanso": "BREAK", "duraciones": "DURATIONS",
            "hoy": "TODAY", "racha": "best streak", "fin": "TIME'S UP!", "descartar": "Dismiss"},
 }
 
