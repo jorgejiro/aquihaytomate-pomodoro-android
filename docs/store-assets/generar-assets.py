@@ -81,28 +81,34 @@ def puntos_de_path(d, escala):
     """
     Convierte un `pathData` de VectorDrawable en un polígono, ya escalado.
 
-    Solo M, L, C y Z absolutos, que es todo lo que usan los paths del icono. Se separa con regex y no
+    Solo M, L, Q, C y Z absolutos para las hojas y la onda. Se separa con regex y no
     partiendo por espacios porque en `M54,35` la orden va pegada al número.
     """
-    fichas = re.findall(r"[MLCZz]|-?\d*\.?\d+", d)
+    fichas = re.findall(r"[MLQCZz]|-?\d*\.?\d+", d)
     puntos, actual, i = [], (0.0, 0.0), 0
     orden = None
     while i < len(fichas):
-        if fichas[i] in ("M", "L", "C", "Z", "z"):
+        if fichas[i] in ("M", "L", "Q", "C", "Z", "z"):
             orden = fichas[i]
             i += 1
             if orden in ("Z", "z"):
                 continue
         if orden is None:
             raise ValueError(f"pathData sin orden inicial: {d[:40]}")
-        n = {"M": 2, "L": 2, "C": 6}[orden]
+        n = {"M": 2, "L": 2, "Q": 4, "C": 6}[orden]
         valores = [float(v) for v in fichas[i:i + n]]
         i += n
         if orden in ("M", "L"):
             actual = (valores[0], valores[1])
             puntos.append(actual)
         else:
-            p1, p2, p3 = valores[0:2], valores[2:4], valores[4:6]
+            if orden == "Q":
+                # Convert the quadratic leaf curves to the equivalent cubic segments.
+                control, p3 = valores[:2], valores[2:]
+                p1 = [(a + 2 * b) / 3 for a, b in zip(actual, control)]
+                p2 = [(a + 2 * b) / 3 for a, b in zip(p3, control)]
+            else:
+                p1, p2, p3 = valores[0:2], valores[2:4], valores[4:6]
             puntos.extend(bezier_cubica(actual, p1, p2, p3))
             actual = (p3[0], p3[1])
     return [(x * escala, y * escala) for x, y in puntos]
@@ -176,58 +182,10 @@ def mascara_liquido(tamano, fraccion, fase, periodos):
 
 
 # ── Icono de Play ───────────────────────────────────────────────────────────────────────────────────
-# Los `pathData` de res/drawable/ic_launcher_foreground.xml, literalmente. El cuerpo del tomate ya no
-# es un path: es el degradado de ic_launcher_background.xml, que llena el lienzo entero.
-#
-# Desde la 1.3 el primer plano es un dial: marcas de cinco en cinco y dos agujas a las 5:05 —las 5 son
-# los 25 min de enfoque, la 1 son los 5 del descanso—. Ver docs/decisions/014-*.
-BRILLO = "M30,41 C34.5,35 42,32 48,33.5 C42,36.5 36,41 33,48.5 C30.75,47.75 29.25,45 30,41 Z"
-SOMBRA_TALLO = "M52.5,24.2 L55.5,24.2 L55.5,29.6 L52.5,29.6 Z"
-SOMBRA_CALIZ = ("M54,27.6 L60.21,23.88 L65.5,27.6 L59.41,33.6 L54,34.44 L48.59,33.6 L42.5,27.6 "
-                "L47.79,23.88 Z")
-TALLO = "M52.5,23 L55.5,23 L55.5,28.4 L52.5,28.4 Z"
-CALIZ = "M54,26.4 L60.21,22.68 L65.5,26.4 L59.41,32.4 L54,33.24 L48.59,32.4 L42.5,26.4 L47.79,22.68 Z"
-
-# Las marcas y las agujas son trazos, no rellenos, así que aquí van con la fórmula en vez de con el
-# `pathData`: es la misma cuenta que generó los números del XML. **Sin marca a las 12** — la tapa el
-# tallo, así que allí sería tinta invisible.
-MARCAS_CARDINALES = (15, 30, 45)
-MARCAS_INTERMEDIAS = (5, 10, 20, 25, 35, 40, 50, 55)
-AGUJA_MINUTOS = (5, 25.5, 2.6)      # minuto del dial, largo, grosor  →  la 1 → 5 min de descanso
-AGUJA_HORAS = (25, 18.5, 4.2)       #                                 →  las 5 → 25 min de enfoque
-REMACHE_R = 3.6
-HUESO = (0xF5, 0xF2, 0xEF, 255)
-
-
-def punto_del_dial(radio, minuto, escala):
-    """Punto del dial de 60 minutos: el 0 arriba y sentido horario, con el centro en (54,54)."""
-    a = math.radians(minuto * 6.0)
-    return (54 + radio * math.sin(a)) * escala, (54 - radio * math.cos(a)) * escala
-
-
-def redonda(dibujo, cx, cy, r):
-    dibujo.ellipse([cx - r, cy - r, cx + r, cy + r], fill=HUESO)
-
-
-def dial(dibujo, escala):
-    """El dial del icono: marcas de cinco en cinco, las dos agujas en cápsula y el remache."""
-    for minutos, largo, grosor in ((MARCAS_CARDINALES, 4.8, 2.2), (MARCAS_INTERMEDIAS, 3.0, 1.5)):
-        for m in minutos:
-            dibujo.line(
-                [punto_del_dial(31.5, m, escala), punto_del_dial(31.5 - largo, m, escala)],
-                fill=HUESO,
-                width=max(1, int(round(grosor * escala))),
-            )
-
-    # Las agujas llevan cap redondeado en el XML (`strokeLineCap="round"`), y Pillow no tiene caps: el
-    # redondeo se pone a mano con una redonda en cada extremo.
-    centro = punto_del_dial(0, 0, escala)
-    for minuto, largo, grosor in (AGUJA_MINUTOS, AGUJA_HORAS):
-        punta = punto_del_dial(largo, minuto, escala)
-        dibujo.line([centro, punta], fill=HUESO, width=max(1, int(round(grosor * escala))))
-        redonda(dibujo, punta[0], punta[1], grosor / 2.0 * escala)
-
-    redonda(dibujo, centro[0], centro[1], REMACHE_R * escala)
+# Foreground paths in the 108 dp adaptive icon viewport.
+CALIZ = ("M51,31 Q45,26 37,30 L42,33 Q35,35 32,41 Q42,41 48,38 L54,44 L60,38 "
+         "Q66,41 76,41 Q73,35 66,33 L71,30 Q63,26 57,31 L58,23 L53,23 Z")
+ONDA = "M34,57 C47,50 61,64 74,57"
 
 
 def icono_play(lado=512):
@@ -253,18 +211,19 @@ def icono_play(lado=512):
         color_fin=(0xB4, 0x24, 0x1A),
     ).convert("RGBA")
 
-    brillo = Image.new("RGBA", (lienzo, lienzo), (0, 0, 0, 0))
-    ImageDraw.Draw(brillo).polygon(puntos_de_path(BRILLO, escala), fill=(255, 255, 255, 51))
-    img = Image.alpha_composite(img, brillo)
+    dibujo = ImageDraw.Draw(img)
+    circulo = [v * escala for v in (34, 37, 74, 77)]
+    dibujo.ellipse(circulo, fill="#781B15")
+    dibujo.polygon(puntos_de_path(ONDA, escala) + [
+        ((54 + 20 * math.cos(a)) * escala, (57 + 20 * math.sin(a)) * escala)
+        for a in map(math.radians, range(181))
+    ], fill=TEXTO_PRIMARIO)
 
-    capa = Image.new("RGBA", (lienzo, lienzo), (0, 0, 0, 0))
-    dibujo = ImageDraw.Draw(capa)
-    dial(dibujo, escala)
-    dibujo.polygon(puntos_de_path(SOMBRA_TALLO, escala), fill=(0, 0, 0, 46))
-    dibujo.polygon(puntos_de_path(SOMBRA_CALIZ, escala), fill=(0, 0, 0, 46))
-    dibujo.polygon(puntos_de_path(TALLO, escala), fill=(0x37, 0x62, 0x2A, 255))
-    dibujo.polygon(puntos_de_path(CALIZ, escala), fill=(0x57, 0x94, 0x3E, 255))
-    img = Image.alpha_composite(img, capa)
+    hojas = puntos_de_path(CALIZ, escala)
+    sombra = Image.new("RGBA", img.size)
+    ImageDraw.Draw(sombra).polygon([(x, y + 1.5 * escala) for x, y in hojas], fill=(0, 0, 0, 56))
+    img = Image.alpha_composite(img, sombra)
+    ImageDraw.Draw(img).polygon(hojas, fill="#79BA52")
 
     ventana = int(round(18 * escala))
     img = img.crop((ventana, ventana, lienzo - ventana, lienzo - ventana))
