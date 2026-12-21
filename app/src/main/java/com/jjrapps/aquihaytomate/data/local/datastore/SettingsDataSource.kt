@@ -88,7 +88,18 @@ class SettingsDataSource @Inject constructor(
     suspend fun setLiquidAnimationEnabled(enabled: Boolean) =
         edit(Keys.LIQUID_ANIMATION) { enabled }
 
-    suspend fun setOnboardingDone(done: Boolean) = edit(Keys.ONBOARDING_DONE) { done }
+    /**
+     * Also pins the break switch to what the onboarding showed when it was left untouched, so this install
+     * is never mistaken for one from before 1.7. See [legacyAutoStartBreak].
+     */
+    suspend fun setOnboardingDone(done: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.ONBOARDING_DONE] = done
+            if (done && prefs[Keys.AUTO_START_BREAK] == null && prefs[Keys.RETIRED_AUTO_START_NEXT] == null) {
+                prefs[Keys.AUTO_START_BREAK] = TimerSettings().autoStartBreak
+            }
+        }
+    }
 
     suspend fun setFocusAlertSound(sound: AlertSound) =
         edit(Keys.FOCUS_ALERT_SOUND) { sound.id }
@@ -113,6 +124,14 @@ class SettingsDataSource @Inject constructor(
         dataStore.edit { it[key] = value() }
     }
 
+    /**
+     * The break started by itself by default until 1.7, and the switch is only written when touched. An
+     * install that finished the onboarding before then and never touched it keeps the old behaviour;
+     * since 1.7 finishing the onboarding writes the switch, so only those older installs reach this.
+     */
+    private fun Preferences.legacyAutoStartBreak(): Boolean? =
+        if (this[Keys.ONBOARDING_DONE] == true) LEGACY_AUTO_START_BREAK else null
+
     private fun Preferences.toSettings(): TimerSettings {
         val defaults = TimerSettings()
         return TimerSettings(
@@ -134,6 +153,7 @@ class SettingsDataSource @Inject constructor(
             // cheaper than a migration and it costs one line.
             autoStartBreak = this[Keys.AUTO_START_BREAK]
                 ?: this[Keys.RETIRED_AUTO_START_NEXT]
+                ?: legacyAutoStartBreak()
                 ?: defaults.autoStartBreak,
             autoStartFocus = this[Keys.AUTO_START_FOCUS]
                 ?: this[Keys.RETIRED_AUTO_START_NEXT]
@@ -184,6 +204,10 @@ class SettingsDataSource @Inject constructor(
     ): Int = (this[key] ?: default).coerceIn(TimerSettings.minutesRangeFor(type))
 
     /** Preference keys are a storage contract; renaming one silently resets that setting. */
+    private companion object {
+        const val LEGACY_AUTO_START_BREAK = true
+    }
+
     private object Keys {
         val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
         val SHORT_BREAK_MINUTES = intPreferencesKey("short_break_minutes")

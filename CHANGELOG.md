@@ -21,6 +21,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - **Modo vibración**: un botón en el temporizador hace que el final de cada fase solo vibre, sin
   sonido, hasta que cierres la app y la vuelvas a abrir. En Ajustes → Avisos, «Solo vibración» lo deja
   activado hasta que lo apagues ahí. Vibra aunque la vibración esté en «Desactivada» (5 s).
+- En instalaciones nuevas el descanso ya no empieza solo al acabar un pomodoro: «Auto-iniciar el
+  descanso» viene desactivado. Si ya tenías la app y no lo habías tocado, sigue como estaba.
 - Pantalla encendida y vibración son ahora dos botones redondos con su nombre, bajo Reiniciar y Saltar.
 - «Siguiente» y los puntos del ciclo comparten la línea de estado al pie de la pantalla.
 - En pantallas grandes casi cuadradas, como un Galaxy Fold abierto, la columna de los controles reparte

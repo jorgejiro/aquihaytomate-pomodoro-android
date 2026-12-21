@@ -13,13 +13,14 @@ data class TimerSettings(
     val longBreakMinutes: Int = DEFAULT_LONG_BREAK_MINUTES,
     val pomodorosPerCycle: Int = DEFAULT_POMODOROS_PER_CYCLE,
     /**
-     * Chain straight into the break when a pomodoro ends. **On by default**: the break is earned and its
-     * clock should already be running while you get up, which is how the author uses it.
+     * Chain straight into the break when a pomodoro ends. **Off by default** since 1.7: a fresh install
+     * waits for the user at the end of every slot. Installs from before then that never touched the switch
+     * keep it on — see `SettingsDataSource`.
      */
-    val autoStartBreak: Boolean = true,
+    val autoStartBreak: Boolean = false,
     /**
-     * Chain straight into the next pomodoro when a break ends. Off by default, and deliberately not
-     * symmetric with [autoStartBreak]: a break often runs long on purpose.
+     * Chain straight into the next pomodoro when a break ends. Off by default, and a separate switch from
+     * [autoStartBreak]: a break often runs long on purpose.
      */
     val autoStartFocus: Boolean = false,
     /** Sound when a pomodoro ends. The bell by default: bright and long enough to be heard. */
