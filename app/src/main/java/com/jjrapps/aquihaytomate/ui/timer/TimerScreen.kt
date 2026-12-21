@@ -134,6 +134,7 @@ fun TimerScreen(
         state = state,
         onPrimaryClick = viewModel::onPrimaryControlClick,
         onResetClick = viewModel::onResetClick,
+        onNewCycleClick = viewModel::onNewCycleClick,
         onSkipClick = viewModel::onSkipClick,
         onScreenAlwaysOnClick = viewModel::onScreenAlwaysOnClick,
         onVibrationOnlyClick = viewModel::onVibrationOnlyClick,
@@ -141,10 +142,11 @@ fun TimerScreen(
     )
 }
 
-/** Every action of the Timer screen, so the two layouts take one parameter instead of five. */
+/** Every action of the Timer screen, so the two layouts take one parameter instead of six. */
 private class TimerActions(
     val onPrimaryClick: () -> Unit,
     val onResetClick: () -> Unit,
+    val onNewCycleClick: () -> Unit,
     val onSkipClick: () -> Unit,
     val onScreenAlwaysOnClick: () -> Unit,
     val onVibrationOnlyClick: () -> Unit,
@@ -155,6 +157,7 @@ private fun TimerContent(
     state: TimerUiState,
     onPrimaryClick: () -> Unit,
     onResetClick: () -> Unit,
+    onNewCycleClick: () -> Unit,
     onSkipClick: () -> Unit,
     onScreenAlwaysOnClick: () -> Unit,
     onVibrationOnlyClick: () -> Unit,
@@ -163,6 +166,7 @@ private fun TimerContent(
     val actions = TimerActions(
         onPrimaryClick = onPrimaryClick,
         onResetClick = onResetClick,
+        onNewCycleClick = onNewCycleClick,
         onSkipClick = onSkipClick,
         onScreenAlwaysOnClick = onScreenAlwaysOnClick,
         onVibrationOnlyClick = onVibrationOnlyClick,
@@ -391,18 +395,7 @@ private fun TimerControls(
             modifier = Modifier.fillMaxWidth().heightIn(min = SECONDARY_ROW_HEIGHT),
             horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
         ) {
-            AnimatedVisibility(
-                visible = state.showReset,
-                modifier = Modifier.weight(1f),
-                enter = fadeIn(tween(CONTROL_FADE_MS)),
-                exit = fadeOut(tween(CONTROL_FADE_MS)),
-            ) {
-                TimerButton(
-                    stringResource(R.string.control_reset),
-                    R.drawable.ic_notif_reset,
-                    actions.onResetClick,
-                )
-            }
+            ResetOrNewCycle(state, actions, modifier = Modifier.weight(1f))
             AnimatedVisibility(
                 visible = state.showSkip,
                 modifier = Modifier.weight(1f),
@@ -415,6 +408,42 @@ private fun TimerControls(
                     actions.onSkipClick,
                 )
             }
+        }
+    }
+}
+
+/**
+ * One slot for two controls that are never offered together: reset with a slot under way, and a new cycle
+ * once stopped partway through one. Each keeps its own label while it fades out.
+ */
+@Composable
+private fun ResetOrNewCycle(
+    state: TimerUiState.Success,
+    actions: TimerActions,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier) {
+        AnimatedVisibility(
+            visible = state.showReset,
+            enter = fadeIn(tween(CONTROL_FADE_MS)),
+            exit = fadeOut(tween(CONTROL_FADE_MS)),
+        ) {
+            TimerButton(
+                stringResource(R.string.control_reset),
+                R.drawable.ic_notif_reset,
+                actions.onResetClick,
+            )
+        }
+        AnimatedVisibility(
+            visible = state.showNewCycle,
+            enter = fadeIn(tween(CONTROL_FADE_MS)),
+            exit = fadeOut(tween(CONTROL_FADE_MS)),
+        ) {
+            TimerButton(
+                stringResource(R.string.control_new_cycle),
+                R.drawable.ic_notif_reset,
+                actions.onNewCycleClick,
+            )
         }
     }
 }
@@ -625,6 +654,7 @@ private fun TimerScreenRunningPreview() {
             previewState(),
             onPrimaryClick = {},
             onResetClick = {},
+            onNewCycleClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
             onVibrationOnlyClick = {},
@@ -645,6 +675,7 @@ private fun TimerScreenIdlePreview() {
             ),
             onPrimaryClick = {},
             onResetClick = {},
+            onNewCycleClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
             onVibrationOnlyClick = {},
@@ -666,6 +697,7 @@ private fun TimerScreenBreakPreview() {
             ),
             onPrimaryClick = {},
             onResetClick = {},
+            onNewCycleClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
             onVibrationOnlyClick = {},
@@ -687,6 +719,7 @@ private fun TimerScreenRingingPreview() {
             ),
             onPrimaryClick = {},
             onResetClick = {},
+            onNewCycleClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
             onVibrationOnlyClick = {},
@@ -702,6 +735,7 @@ private fun TimerScreenCompactPreview() {
             previewState(),
             onPrimaryClick = {},
             onResetClick = {},
+            onNewCycleClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
             onVibrationOnlyClick = {},
@@ -718,6 +752,7 @@ private fun TimerScreenLandscapePreview() {
             previewState(),
             onPrimaryClick = {},
             onResetClick = {},
+            onNewCycleClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
             onVibrationOnlyClick = {},
@@ -734,6 +769,7 @@ private fun TimerScreenFoldPreview() {
             previewState(),
             onPrimaryClick = {},
             onResetClick = {},
+            onNewCycleClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
             onVibrationOnlyClick = {},

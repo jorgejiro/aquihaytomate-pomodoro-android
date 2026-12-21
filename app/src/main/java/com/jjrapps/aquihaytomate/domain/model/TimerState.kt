@@ -77,6 +77,10 @@ data class TimerState(
     val offersSkip: Boolean
         get() = offersSkip(status, slotType)
 
+    /** Whether a stopped timer is past the start of its cycle, and so has one to leave behind. */
+    val canRestartCycle: Boolean
+        get() = canRestartCycle(status, slotType, completedFocusInCycle)
+
     /**
      * Whether a stopped timer still has a batch behind it, and therefore something to show.
      *
@@ -105,6 +109,14 @@ data class TimerState(
         /** The rule behind [offersSkip], callable from a screen state that holds no [TimerState]. */
         fun offersSkip(status: TimerStatus, slotType: SlotType): Boolean =
             status != TimerStatus.IDLE || slotType.isBreak
+
+        /** The rule behind [canRestartCycle], callable from a screen state that holds no [TimerState]. */
+        fun canRestartCycle(
+            status: TimerStatus,
+            slotType: SlotType,
+            completedFocusInCycle: Int,
+        ): Boolean =
+            status == TimerStatus.IDLE && (completedFocusInCycle > 0 || slotType.isBreak)
 
         /** Nothing has ever run. Used as the DataStore default. */
         val EMPTY = TimerState()

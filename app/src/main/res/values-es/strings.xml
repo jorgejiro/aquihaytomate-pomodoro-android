@@ -18,6 +18,7 @@
     <string name="control_start_break">Empezar descanso</string>
     <string name="control_back_to_work">Volver al tajo</string>
     <string name="control_reset">Reiniciar</string>
+    <string name="control_new_cycle">Nuevo ciclo</string>
     <string name="control_skip">Saltar</string>
     <!-- Shared by the timer screen and the ongoing notification: phase, then its length. -->
     <string name="next_up">Siguiente: %1$s · %2$s</string>

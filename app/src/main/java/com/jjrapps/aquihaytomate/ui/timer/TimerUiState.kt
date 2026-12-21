@@ -48,6 +48,10 @@ sealed interface TimerUiState {
         /** Reset appears only when there is progress to throw away. */
         val showReset: Boolean get() = status != TimerStatus.IDLE
 
+        /** Takes the place of reset once stopped partway through a cycle. Never shown together with it. */
+        val showNewCycle: Boolean
+            get() = TimerState.canRestartCycle(status, slotType, completedInCycle)
+
         /**
          * Skip appears except on the untouched first screen.
          *

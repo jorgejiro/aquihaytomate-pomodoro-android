@@ -21,6 +21,7 @@
     <string name="control_start_break">Start break</string>
     <string name="control_back_to_work">Back to work</string>
     <string name="control_reset">Reset</string>
+    <string name="control_new_cycle">New cycle</string>
     <string name="control_skip">Skip</string>
     <!-- Shared by the timer screen and the ongoing notification: phase, then its length. -->
     <string name="next_up">Next: %1$s · %2$s</string>

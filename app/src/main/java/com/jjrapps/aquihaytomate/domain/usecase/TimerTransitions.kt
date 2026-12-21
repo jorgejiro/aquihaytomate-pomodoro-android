@@ -126,6 +126,13 @@ object TimerTransitions {
             lastActivityEpochMs = nowEpochMs,
         )
 
+    /**
+     * Leaves the cycle behind: a stopped first pomodoro, with `sessionId` back to zero so the next start
+     * opens a batch of its own instead of appending to the old one.
+     */
+    fun freshCycle(settings: TimerSettings, nowEpochMs: Long): TimerState =
+        TimerState.idle(settings).copy(lastActivityEpochMs = nowEpochMs)
+
     /** Writes the two deadlines and the boot marker for a slot with [remainingMs] left to run. */
     private fun TimerState.armed(
         remainingMs: Long,

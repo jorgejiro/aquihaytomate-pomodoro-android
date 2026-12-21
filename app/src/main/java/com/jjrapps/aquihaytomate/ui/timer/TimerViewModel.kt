@@ -14,6 +14,7 @@ import com.jjrapps.aquihaytomate.domain.usecase.ObserveSettingsUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ObserveTimerStateUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ReconcileTimerUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ResetTimerUseCase
+import com.jjrapps.aquihaytomate.domain.usecase.RestartCycleUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.SkipSlotUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.SlotPlanner
 import com.jjrapps.aquihaytomate.domain.usecase.TimerMath
@@ -45,6 +46,7 @@ class TimerViewModel @Inject constructor(
     private val chargingMonitor: ChargingMonitor,
     private val toggleTimer: ToggleTimerUseCase,
     private val resetTimer: ResetTimerUseCase,
+    private val restartCycle: RestartCycleUseCase,
     private val skipSlot: SkipSlotUseCase,
     private val completeSlot: CompleteSlotUseCase,
     private val reconcileTimer: ReconcileTimerUseCase,
@@ -112,8 +114,22 @@ class TimerViewModel @Inject constructor(
         viewModelScope.launch { toggleTimer() }
     }
 
+    /** When reset was last tapped, on the monotonic clock. Null until the first time. */
+    private var lastResetClickMs: Long? = null
+
     fun onResetClick() {
+        lastResetClickMs = elapsedRealtime.millis()
         viewModelScope.launch { resetTimer() }
+    }
+
+    /**
+     * The button appears where reset was, so the second half of a double tap on reset would land on it
+     * and wipe the cycle. That tap is ignored.
+     */
+    fun onNewCycleClick() {
+        val sinceResetMs = lastResetClickMs?.let { elapsedRealtime.millis() - it }
+        if (sinceResetMs != null && sinceResetMs < NEW_CYCLE_GUARD_MS) return
+        viewModelScope.launch { restartCycle() }
     }
 
     fun onSkipClick() {
@@ -224,5 +240,8 @@ class TimerViewModel @Inject constructor(
     private companion object {
         /** Survives a configuration change without tearing the collectors down. */
         const val STOP_TIMEOUT_MS = 5_000L
+
+        /** Wider than a double tap, shorter than reading the new label and deciding to press it. */
+        const val NEW_CYCLE_GUARD_MS = 600L
     }
 }
