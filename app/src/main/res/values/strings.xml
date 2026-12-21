@@ -222,6 +222,11 @@
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_current_badge">Current</string>
 
+    <string-array name="changelog_1_9_0">
+        <item>New cycle: after you tap Reset, a button in the same spot takes you back to the first pomodoro of the cycle.</item>
+        <item>Your statistics are kept when you start a new cycle.</item>
+    </string-array>
+
     <string-array name="changelog_1_8_1">
         <item>On an open foldable held sideways, the timer buttons sit higher, level with the tomato.</item>
         <item>The phase label above the tomato (Focus, Break…) is a little bigger.</item>

@@ -1,0 +1,5 @@
+New cycle: after you tap Reset, a button in the same spot takes you back to the first pomodoro of the cycle.
+
+Your statistics are kept when you start a new cycle.
+
+No accounts, no cloud, no ads, no tracking.

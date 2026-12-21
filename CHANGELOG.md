@@ -16,6 +16,13 @@ reutilizar ni bajando la versión.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.9.0] — 2026-12-21 (versionCode 15)
+
+- Botón `NUEVO CICLO`: con el temporizador parado a mitad de ciclo, o con un descanso pendiente, ocupa el
+  hueco de `REINICIAR` y vuelve al primer pomodoro. Las estadísticas se conservan. Petición de un usuario.
+- Un doble toque en `REINICIAR` no llega a borrar el ciclo: el botón nuevo ignora los toques durante los
+  600 ms siguientes.
+
 ## [1.8.1] — 2026-12-21 (versionCode 14)
 
 **Enviada a Google Play el 2026-12-21**, con las capturas nuevas de la ficha; a F-Droid, con el tag

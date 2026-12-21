@@ -1,0 +1,5 @@
+Nuevo ciclo: después de tocar Reiniciar, un botón en el mismo sitio te devuelve al primer pomodoro del ciclo.
+
+Tus estadísticas se conservan al empezar un ciclo nuevo.
+
+Sin cuentas, sin nube, sin anuncios y sin seguimiento.
