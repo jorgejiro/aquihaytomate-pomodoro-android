@@ -143,7 +143,7 @@ Se añade `res/raw/licenses_ofl.txt` con la licencia y una fila **Licencias** en
 | `displayTimer` | Space Grotesk Medium | 76 sp | −2,0 | La cifra del temporizador |
 | `displayStat` | Space Grotesk Bold | 34 sp | −0,8 | Cifras de «Hoy» y racha |
 | `titleScreen` | Inter SemiBold | 28 sp | −0,4 | Títulos de onboarding |
-| `phaseLabel` | Inter SemiBold | 13 sp | **+3,2** | `ENFOQUE`, `DESCANSO` |
+| `phaseLabel` | Inter SemiBold | 15 sp | **+3,6** | `ENFOQUE`, `DESCANSO` |
 | `controlLabelLarge` | Inter Medium | 19 sp | 0 en botones | Acción principal del temporizador |
 | `controlLabel` | Inter Medium | 15 sp | +1,4 (0 en botones del temporizador) | Reiniciar, Saltar y controles del onboarding |
 | `tabLabel` | Inter Medium | 12 sp | +1,2 | Pestañas superiores |
