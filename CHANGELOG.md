@@ -18,6 +18,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ## [1.7.0] — 2026-12-21 (versionCode 12)
 
+**Enviada a Google Play el 2026-12-21**, con las capturas nuevas de la ficha; a F-Droid, con el tag
+`v1.7.0`, y con GitHub Release.
+
 - **Modo vibración**: un botón en el temporizador hace que el final de cada fase solo vibre, sin
   sonido, hasta que cierres la app y la vuelvas a abrir. En Ajustes → Avisos, «Solo vibración» lo deja
   activado hasta que lo apagues ahí. Vibra aunque la vibración esté en «Desactivada» (5 s).
@@ -29,6 +32,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
   el alto en lugar de apiñarlos en el centro.
 
 ## [1.6.0] — 2026-12-13 (versionCode 11)
+
+**Enviada a Google Play el 2026-12-13**, con capturas e icono nuevos en la ficha; a F-Droid, con el tag
+`v1.6.0`, y con GitHub Release.
 
 ### Cambiado
 
