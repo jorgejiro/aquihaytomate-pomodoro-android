@@ -1,0 +1,7 @@
+Modo vibración: un botón del temporizador hace que cada fase acabe solo vibrando hasta que cierres la app. «Solo vibración» en Ajustes lo deja fijo.
+
+Pantalla y vibración son ahora botones redondos, y en un Galaxy Fold abierto los controles ocupan todo el alto.
+
+En instalaciones nuevas el descanso ya no empieza solo.
+
+Sin cuentas, sin nube, sin anuncios y sin seguimiento.

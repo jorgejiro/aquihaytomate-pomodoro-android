@@ -223,6 +223,13 @@
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_current_badge">Current</string>
 
+    <string-array name="changelog_1_7_0">
+        <item>Vibration mode: a new button on the timer makes the end of each phase vibrate without sound until you close the app. To keep it on for good, turn on “Vibration only” in Settings → Alerts.</item>
+        <item>The screen and vibration switches are now small round buttons under the main ones, and “Next” shares the bottom line with the cycle dots.</item>
+        <item>On large, almost square screens such as an open Galaxy Fold, the controls are spread over the full height.</item>
+        <item>On new installs the break no longer starts by itself when a pomodoro ends. If you already had the app, nothing changes.</item>
+    </string-array>
+
     <string-array name="changelog_1_6_0">
         <item>A light button highlights the main timer action. Reset and Skip now have icons and borders to distinguish them from other text.</item>
         <item>The new app icon echoes the wave in the countdown.</item>

@@ -1,0 +1,7 @@
+Vibration mode: a timer button makes each phase end with vibration only until you close the app. “Vibration only” in Settings keeps it on.
+
+Screen and vibration are now small round buttons, and an open Galaxy Fold spreads the controls over its full height.
+
+On new installs the break no longer starts by itself.
+
+No accounts, no cloud, no ads, no tracking.

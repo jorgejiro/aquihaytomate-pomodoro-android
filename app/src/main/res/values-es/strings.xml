@@ -220,6 +220,13 @@
     <string name="changelog_title">Novedades</string>
     <string name="changelog_current_badge">Actual</string>
 
+    <string-array name="changelog_1_7_0">
+        <item>Modo vibración: un botón nuevo en el temporizador hace que el final de cada fase vibre sin sonido hasta que cierres la app. Para dejarlo siempre activado, enciende «Solo vibración» en Ajustes → Avisos.</item>
+        <item>Los interruptores de pantalla y vibración son ahora botones redondos bajo los principales, y «Siguiente» comparte la línea de abajo con los puntos del ciclo.</item>
+        <item>En pantallas grandes casi cuadradas, como un Galaxy Fold abierto, los controles se reparten por todo el alto.</item>
+        <item>En instalaciones nuevas el descanso ya no empieza solo al acabar un pomodoro. Si ya tenías la app, no cambia nada.</item>
+    </string-array>
+
     <string-array name="changelog_1_6_0">
         <item>El temporizador destaca la acción principal con un botón claro. Reiniciar y Saltar tienen iconos y bordes para distinguirlos del texto.</item>
         <item>El nuevo icono de la aplicación muestra la misma onda que la cuenta atrás.</item>
