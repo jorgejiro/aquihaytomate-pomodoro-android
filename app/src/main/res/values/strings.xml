@@ -221,6 +221,11 @@
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_current_badge">Current</string>
 
+    <string-array name="changelog_1_8_0">
+        <item>The screen and vibration switches move to the top corners of the timer, as icons only.</item>
+        <item>Pause, Reset and Skip move down, closer to your thumb, and the tomato sits centred between them.</item>
+    </string-array>
+
     <string-array name="changelog_1_7_0">
         <item>Vibration mode: a new button on the timer makes the end of each phase vibrate without sound until you close the app. To keep it on for good, turn on “Vibration only” in Settings → Alerts.</item>
         <item>The screen and vibration switches are now small round buttons under the main ones, and “Next” shares the bottom line with the cycle dots.</item>

@@ -1,0 +1,5 @@
+Screen and vibration switches move to the top corners of the timer, as icons.
+
+Pause, Reset and Skip sit lower, closer to your thumb, with the tomato centred above them.
+
+No accounts, no cloud, no ads, no tracking.

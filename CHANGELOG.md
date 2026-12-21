@@ -16,6 +16,13 @@ reutilizar ni bajando la versión.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.0] — 2026-12-21 (versionCode 13)
+
+- Los botones de pantalla encendida y vibración pasan a las esquinas superiores del temporizador, solo
+  con su icono.
+- Pausar, Reiniciar y Saltar bajan, cerca del pulgar, y el tomate queda centrado entre ambos.
+- En horizontal se aplica el mismo reparto.
+
 ## [1.7.0] — 2026-12-21 (versionCode 12)
 
 **Enviada a Google Play el 2026-12-21**, con las capturas nuevas de la ficha; a F-Droid, con el tag
