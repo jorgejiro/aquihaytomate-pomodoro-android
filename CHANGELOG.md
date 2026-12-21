@@ -16,7 +16,7 @@ reutilizar ni bajando la versión.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones
 [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.7.0] — 2026-12-21 (versionCode 12)
 
 - **Modo vibración**: un botón en el temporizador hace que el final de cada fase solo vibre, sin
   sonido, hasta que cierres la app y la vuelvas a abrir. En Ajustes → Avisos, «Solo vibración» lo deja
