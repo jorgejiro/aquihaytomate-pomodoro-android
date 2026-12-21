@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -109,15 +111,11 @@ private const val LANDSCAPE_TOMATO_FRACTION = 0.84f
 private val LANDSCAPE_TOMATO_MIN = 140.dp
 private val LANDSCAPE_COLUMN_GAP = 24.dp
 
-/**
- * Gaps of the landscape column, scaled with the height there is: tight on a phone on its side (about
- * 13 dp at 370 dp), with real air on an open Galaxy Fold (about 33 dp at 700 dp). Until 1.6 they were
- * fixed at 10–20 dp, and on the Fold the controls sat crammed in a short stack in the middle of a lot of
- * empty height.
- */
-private const val LANDSCAPE_GAP_FRACTION = 0.048f
-private val LANDSCAPE_GAP_MIN = 10.dp
-private val LANDSCAPE_GAP_MAX = 40.dp
+/** Between the phase label and the actions under it, in landscape. */
+private val LANDSCAPE_PHASE_TO_CONTROLS = 20.dp
+
+/** Minimum air between the blocks of the landscape column, and the whole gap when it has to stack. */
+private val LANDSCAPE_MIN_GAP = 10.dp
 
 /**
  * How the free vertical space is spent in portrait.
@@ -189,7 +187,6 @@ private fun TimerContent(
             maxHeight < COMPACT_HEIGHT_THRESHOLD -> TOMATO_DIAMETER_COMPACT
             else -> TOMATO_DIAMETER
         }
-        val landscapeGap = (maxHeight * LANDSCAPE_GAP_FRACTION).coerceIn(LANDSCAPE_GAP_MIN, LANDSCAPE_GAP_MAX)
 
         when (state) {
             TimerUiState.Loading -> Unit
@@ -197,7 +194,7 @@ private fun TimerContent(
                 KeepScreenOn(state.keepScreenOn)
 
                 if (landscape) {
-                    TimerBlockLandscape(state, diameter, landscapeGap, actions)
+                    TimerBlockLandscape(state, diameter, actions)
                 } else {
                     TimerBlock(state, diameter, actions)
                 }
@@ -265,7 +262,6 @@ private fun TimerBlock(
 private fun TimerBlockLandscape(
     state: TimerUiState.Success,
     diameter: Dp,
-    gap: Dp,
     actions: TimerActions,
 ) {
     val colors = phaseColorsOf(state.slotType)
@@ -291,15 +287,64 @@ private fun TimerBlockLandscape(
             )
         }
 
-        Column(
-            modifier = Modifier.weight(1f).widthIn(max = CONTROL_WIDTH),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(gap),
-        ) {
+        LandscapeColumn(modifier = Modifier.weight(1f).widthIn(max = CONTROL_WIDTH).fillMaxHeight()) {
             PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
             TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
             TimerToggles(state = state, accent = colors.bright, actions = actions)
             StatusLine(state = state, accent = colors.bright)
+        }
+    }
+}
+
+/**
+ * The right half of landscape, laid out against the height of the screen rather than as a stack:
+ *
+ * - the actions (`PAUSAR` / `REINICIAR` / `SALTAR`) **centred on the height**, level with the tomato,
+ *   with the phase label just above them;
+ * - the status line **pinned to the bottom**, with the same air under it as in portrait;
+ * - the two switches **halfway** between the actions and the status line.
+ *
+ * Takes exactly four children in that order: phase, actions, switches, status. When the height is too
+ * short for that — a phone on its side — it falls back to stacking them centred with fixed gaps, which is
+ * the only arrangement that fits there.
+ */
+@Composable
+private fun LandscapeColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+        val (phase, controls, toggles, status) = measurables.map { it.measure(childConstraints) }
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val phaseGap = LANDSCAPE_PHASE_TO_CONTROLS.roundToPx()
+        val minGap = LANDSCAPE_MIN_GAP.roundToPx()
+
+        val controlsTop = (height - controls.height) / 2
+        val controlsBottom = controlsTop + controls.height
+        val phaseTop = controlsTop - phaseGap - phase.height
+        val statusTop = height - STATUS_BOTTOM_MARGIN.roundToPx() - status.height
+        val freeBelow = statusTop - controlsBottom - toggles.height
+        val fits = phaseTop >= 0 && freeBelow >= 2 * minGap
+
+        val tops = if (fits) {
+            listOf(phaseTop, controlsTop, controlsBottom + freeBelow / 2, statusTop)
+        } else {
+            val total = phase.height + phaseGap + controls.height + toggles.height + status.height +
+                2 * minGap
+            var y = ((height - total) / 2).coerceAtLeast(0)
+            listOf(phase, controls, toggles, status).mapIndexed { index, placeable ->
+                val top = y
+                y += placeable.height + if (index == 0) phaseGap else minGap
+                top
+            }
+        }
+
+        layout(width, height) {
+            listOf(phase, controls, toggles, status).zip(tops).forEach { (placeable, top) ->
+                placeable.placeRelative((width - placeable.width) / 2, top)
+            }
         }
     }
 }
