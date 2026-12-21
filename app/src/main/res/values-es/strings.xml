@@ -219,6 +219,11 @@
     <string name="changelog_title">Novedades</string>
     <string name="changelog_current_badge">Actual</string>
 
+    <string-array name="changelog_1_9_0">
+        <item>Nuevo ciclo: después de tocar Reiniciar, un botón en el mismo sitio te devuelve al primer pomodoro del ciclo.</item>
+        <item>Tus estadísticas se conservan al empezar un ciclo nuevo.</item>
+    </string-array>
+
     <string-array name="changelog_1_8_1">
         <item>En un plegable abierto y en horizontal, los botones del temporizador quedan más arriba, a la altura del tomate.</item>
         <item>El nombre de la fase (Enfoque, Descanso…) se ve un poco más grande.</item>
