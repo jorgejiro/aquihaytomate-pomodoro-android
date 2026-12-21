@@ -256,12 +256,10 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 
 Funciona de 560 a 900 dp de alto sin recortes: a 560 dp los pesos se comprimen a cero y quedan los espaciados fijos con el tomate de 224 dp.
 
-**En horizontal el bloque se parte en dos columnas.** Un móvil de lado deja unos 370 dp de alto y la columna vertical no cabe en ellos: hasta la 1.1.0, `SALTAR` y los puntos de ciclo quedaban **por debajo del borde inferior de la pantalla**, sin scroll ni forma de alcanzarlos. Cuando `maxWidth > maxHeight` **y** el alto es menor de 600 dp (`PORTRAIT_MIN_HEIGHT`, lo que necesita la columna con el tomate de 268 dp):
-
-- Un Galaxy Fold abierto o una tablet tienen alto de sobra aunque sean algo más anchos que altos, y usan la columna vertical. Hasta la 1.6 bastaba con ser más ancho que alto, y en el Fold los controles salían apiñados en una pila corta en medio de mucho alto vacío.
+**En horizontal el bloque se parte en dos columnas.** Un móvil de lado deja unos 370 dp de alto y la columna vertical no cabe en ellos: hasta la 1.1.0, `SALTAR` y los puntos de ciclo quedaban **por debajo del borde inferior de la pantalla**, sin scroll ni forma de alcanzarlos. Cuando `maxWidth > maxHeight`, lo que también incluye un Galaxy Fold abierto, cuya zona bajo las pestañas es apenas más ancha que alta:
 
 - El tomate va solo en la mitad izquierda, centrado, y su diámetro se calcula sobre el alto disponible —`0,84 × maxHeight`, entre 140 dp y los 268 dp de vertical— en vez de ser un número fijo. Girar el móvil no lo hace más grande que en vertical.
-- La mitad derecha apila etiqueta de fase, control primario, secundarios, interruptores y línea de estado, centrada verticalmente. Los huecos son el 3,5 % del alto, entre 10 y 24 dp: no hay alto sobrante que repartir con pesos, pero tampoco se quedan en 10 dp fijos si hay sitio.
+- La mitad derecha apila etiqueta de fase, control primario, secundarios, interruptores y línea de estado, centrada verticalmente. Los huecos son el 4,8 % del alto, entre 10 y 40 dp: unos 13 dp en un móvil tumbado y unos 33 dp en el Fold abierto. Hasta la 1.6 eran fijos, de 10 a 20 dp, y en el Fold los controles salían apiñados en mitad de mucho alto vacío.
 
 El `@Preview` `TimerScreenLandscapePreview` (900 × 370 dp) existe para que la regresión no vuelva a pasar desapercibida.
 

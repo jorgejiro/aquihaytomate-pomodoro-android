@@ -67,15 +67,6 @@ private val TOMATO_DIAMETER = 268.dp
 private val TOMATO_DIAMETER_COMPACT = 224.dp
 private val COMPACT_HEIGHT_THRESHOLD = 600.dp
 
-/**
- * The height the portrait column needs with the full-size tomato. A window wider than tall only gets
- * the two-column layout when it has less height than this: a phone on its side does, an open foldable
- * or a tablet does not. Until 1.6 the switch was "wider than tall" alone, so an open Galaxy Fold — whose
- * area under the tabs is a hair wider than tall — got the phone-on-its-side layout, with the controls
- * crammed into a short stack in the middle of a lot of empty height.
- */
-private val PORTRAIT_MIN_HEIGHT = 600.dp
-
 private val TOMATO_TO_PHASE = 28.dp
 private val PRIMARY_HEIGHT = 56.dp
 
@@ -119,12 +110,14 @@ private val LANDSCAPE_TOMATO_MIN = 140.dp
 private val LANDSCAPE_COLUMN_GAP = 24.dp
 
 /**
- * Gaps of the landscape column, scaled with the height there is: tight on a phone on its side, with air
- * on anything taller, instead of a fixed 10 dp that left the column cramped on big screens.
+ * Gaps of the landscape column, scaled with the height there is: tight on a phone on its side (about
+ * 13 dp at 370 dp), with real air on an open Galaxy Fold (about 33 dp at 700 dp). Until 1.6 they were
+ * fixed at 10–20 dp, and on the Fold the controls sat crammed in a short stack in the middle of a lot of
+ * empty height.
  */
-private const val LANDSCAPE_GAP_FRACTION = 0.035f
+private const val LANDSCAPE_GAP_FRACTION = 0.048f
 private val LANDSCAPE_GAP_MIN = 10.dp
-private val LANDSCAPE_GAP_MAX = 24.dp
+private val LANDSCAPE_GAP_MAX = 40.dp
 
 /**
  * How the free vertical space is spent in portrait.
@@ -186,7 +179,7 @@ private fun TimerContent(
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().padding(horizontal = SCREEN_PADDING),
     ) {
-        val landscape = maxWidth > maxHeight && maxHeight < PORTRAIT_MIN_HEIGHT
+        val landscape = maxWidth > maxHeight
         val diameter = when {
             // Landscape has width to spare and no height at all, so the tomato is sized off the height
             // it is given rather than off a fixed number, and the block turns into two columns.
@@ -265,8 +258,8 @@ private fun TimerBlock(
  *
  * A phone on its side has around 370 dp of height, and the portrait column needs more than that: the
  * tomato alone eats two thirds of it. Two columns spend the width that landscape does have instead, and
- * the tomato stays the biggest thing on screen, which is the whole design. Only used when the portrait
- * column does not fit: see [PORTRAIT_MIN_HEIGHT].
+ * the tomato stays the biggest thing on screen, which is the whole design. An open foldable, a hair
+ * wider than tall under the tabs, gets it too, with the gaps grown to its height.
  */
 @Composable
 private fun TimerBlockLandscape(
@@ -669,7 +662,7 @@ private fun TimerScreenLandscapePreview() {
     }
 }
 
-/** An open Galaxy Fold: a hair wider than tall under the tabs, and still the portrait column. */
+/** An open Galaxy Fold: a hair wider than tall under the tabs, so two columns with roomier gaps. */
 @Preview(showBackground = true, backgroundColor = 0xFF000000, widthDp = 750, heightDp = 690)
 @Composable
 private fun TimerScreenFoldPreview() {
