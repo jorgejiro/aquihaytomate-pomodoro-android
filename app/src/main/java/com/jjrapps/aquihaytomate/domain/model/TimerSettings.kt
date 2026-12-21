@@ -31,6 +31,17 @@ data class TimerSettings(
     /** Same for the break's sound, and independent on purpose. See [alertRepeatsFor]. */
     val breakAlertRepeats: Int = DEFAULT_ALERT_REPEATS,
     val vibrationSeconds: Int = DEFAULT_VIBRATION_SECONDS,
+    /**
+     * Vibration only, switched on in Settings: no sound at the end of a slot until Settings turns it off.
+     * See [vibrationOnlyActive].
+     */
+    val vibrationOnly: Boolean = false,
+    /**
+     * Vibration only, switched on from the Timer screen. It lasts until the app is closed and opened again
+     * from scratch: `MainActivity` clears it on a cold launch. Persisted rather than held in memory so a
+     * slot that ends after Android has quietly killed the process in the background still honours it.
+     */
+    val vibrationOnlySession: Boolean = false,
     /** When the Timer screen holds the display awake. Plugged in by default; see [KeepScreenOnMode]. */
     val keepScreenOn: KeepScreenOnMode = KeepScreenOnMode.DEFAULT,
     val dailyGoal: Int = DEFAULT_DAILY_GOAL,
@@ -76,6 +87,23 @@ data class TimerSettings(
 
     /** Vibration disabled is expressed as zero seconds, not as a separate flag. */
     val vibrationEnabled: Boolean get() = vibrationSeconds > 0
+
+    /** Whether the end of a slot vibrates without sound, from either of the two switches. */
+    val vibrationOnlyActive: Boolean get() = vibrationOnly || vibrationOnlySession
+
+    /**
+     * The sound that actually plays when [finishedType] ends: the chosen one, or none in vibration-only
+     * mode. [alertSoundFor] stays the user's choice, which is what Settings shows.
+     */
+    fun alertSoundToPlay(finishedType: SlotType): AlertSound =
+        if (vibrationOnlyActive) AlertSound.SILENT else alertSoundFor(finishedType)
+
+    /**
+     * How long the end of a slot vibrates. In vibration-only mode the vibration is the whole alert, so
+     * with vibration set to off it falls back to the default rather than ending the slot in silence.
+     */
+    val alertVibrationSeconds: Int
+        get() = if (vibrationOnlyActive && !vibrationEnabled) DEFAULT_VIBRATION_SECONDS else vibrationSeconds
 
     /**
      * Whether the timer should start [nextType] by itself instead of waiting for the user.

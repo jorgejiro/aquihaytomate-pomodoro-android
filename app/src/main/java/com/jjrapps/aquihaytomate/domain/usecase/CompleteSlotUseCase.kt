@@ -128,9 +128,10 @@ class CompleteSlotUseCase @Inject constructor(
                     // El sonido lo elige el slot que **acaba**, no el que empieza: acabar un pomodoro
                     // suena suave y acabar un descanso suena duro. `state.slotType` sigue siendo el que
                     // se cierra aquí, porque el avance se hizo sobre una copia del estado.
+                    // In vibration-only mode the sound is SILENT and the vibration is never zero.
                     alertPlayer.play(
-                        settings.alertSoundFor(state.slotType),
-                        settings.vibrationSeconds,
+                        settings.alertSoundToPlay(state.slotType),
+                        settings.alertVibrationSeconds,
                         settings.alertRepeatsFor(state.slotType),
                     )
                 }

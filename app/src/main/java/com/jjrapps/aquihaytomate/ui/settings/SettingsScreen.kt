@@ -94,6 +94,7 @@ fun SettingsScreen(
         onLanguageSelected = viewModel::onLanguageSelected,
         onAutoStartBreakChanged = viewModel::onAutoStartBreakChanged,
         onAutoStartFocusChanged = viewModel::onAutoStartFocusChanged,
+        onVibrationOnlyChanged = viewModel::onVibrationOnlyChanged,
         onKeepScreenOnSelected = viewModel::onKeepScreenOnSelected,
         onLiquidAnimationChanged = viewModel::onLiquidAnimationChanged,
         onOpenNotificationSettings = {
@@ -149,6 +150,7 @@ private fun SettingsContent(
     onLanguageSelected: (AppLanguage) -> Unit,
     onAutoStartBreakChanged: (Boolean) -> Unit,
     onAutoStartFocusChanged: (Boolean) -> Unit,
+    onVibrationOnlyChanged: (Boolean) -> Unit,
     onKeepScreenOnSelected: (KeepScreenOnMode) -> Unit,
     onLiquidAnimationChanged: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
@@ -172,7 +174,7 @@ private fun SettingsContent(
                     onAutoStartBreakChanged,
                     onAutoStartFocusChanged,
                 )
-                AlertsSection(state.settings, onSheetRequested)
+                AlertsSection(state.settings, onSheetRequested, onVibrationOnlyChanged)
                 WidgetSection(state.settings, onSheetRequested)
                 AppearanceSection(state.settings, onLiquidAnimationChanged)
                 SystemSection(
@@ -279,8 +281,17 @@ private fun BehaviourSection(
 private fun AlertsSection(
     settings: TimerSettings,
     onSheetRequested: (SettingsSheet) -> Unit,
+    onVibrationOnlyChanged: (Boolean) -> Unit,
 ) {
     Section(stringResource(R.string.settings_section_alerts)) {
+        // First, because it overrides the two sounds below: on, they are kept but none of them plays.
+        SettingsToggleRow(
+            label = stringResource(R.string.settings_vibration_only),
+            sublabel = stringResource(R.string.settings_vibration_only_sublabel),
+            checked = settings.vibrationOnly,
+            onCheckedChange = onVibrationOnlyChanged,
+        )
+        Divider()
         SettingsRow(
             label = stringResource(R.string.settings_alert_sound_focus),
             sublabel = stringResource(R.string.settings_alert_sound_focus_sublabel),
@@ -626,6 +637,7 @@ private fun SettingsScreenPreview() {
             onLanguageSelected = {},
             onAutoStartBreakChanged = {},
             onAutoStartFocusChanged = {},
+            onVibrationOnlyChanged = {},
             onKeepScreenOnSelected = {},
             onSendFeedback = {},
             onLiquidAnimationChanged = {},

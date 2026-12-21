@@ -37,6 +37,12 @@ interface SettingsRepository {
 
     suspend fun setKeepScreenOn(mode: KeepScreenOnMode)
 
+    /** Vibration only from Settings: lasts until Settings turns it off. */
+    suspend fun setVibrationOnly(enabled: Boolean)
+
+    /** Vibration only from the Timer screen: cleared on the next cold launch. */
+    suspend fun setVibrationOnlySession(enabled: Boolean)
+
     /**
      * Switches [KeepScreenOnMode.ALWAYS] on or off from the Timer screen, remembering the mode it replaces.
      * Atomic: the mode and what to restore are written in one edit. See [KeepScreenOnMode.toggleAlways].

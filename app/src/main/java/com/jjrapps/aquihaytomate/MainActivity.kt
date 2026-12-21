@@ -47,6 +47,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // No saved state means a fresh start, not a rotation, a language change or a process Android
+        // killed and is now restoring: the user closed the app, so the session's vibration mode ends.
+        if (savedInstanceState == null) viewModel.onColdLaunch()
         // Iconos de las barras del sistema siempre claros, porque el fondo de esta app siempre es negro.
         // `enableEdgeToEdge()` sin argumentos los decide según el tema **del sistema**, así que en un
         // móvil con el tema claro los pintaba oscuros: sobre nuestro negro desaparecían y el usuario se

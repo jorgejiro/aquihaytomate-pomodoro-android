@@ -19,6 +19,7 @@ import com.jjrapps.aquihaytomate.domain.usecase.SlotPlanner
 import com.jjrapps.aquihaytomate.domain.usecase.TimerMath
 import com.jjrapps.aquihaytomate.domain.usecase.ToggleScreenAlwaysOnUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ToggleTimerUseCase
+import com.jjrapps.aquihaytomate.domain.usecase.ToggleVibrationOnlyUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
@@ -48,6 +49,7 @@ class TimerViewModel @Inject constructor(
     private val completeSlot: CompleteSlotUseCase,
     private val reconcileTimer: ReconcileTimerUseCase,
     private val toggleScreenAlwaysOn: ToggleScreenAlwaysOnUseCase,
+    private val toggleVibrationOnly: ToggleVibrationOnlyUseCase,
     private val clock: Clock,
     private val elapsedRealtime: ElapsedRealtimeSource,
 ) : ViewModel() {
@@ -122,6 +124,10 @@ class TimerViewModel @Inject constructor(
         viewModelScope.launch { toggleScreenAlwaysOn() }
     }
 
+    fun onVibrationOnlyClick() {
+        viewModelScope.launch { toggleVibrationOnly() }
+    }
+
     /**
      * Closes the slot the moment it runs out, while the app is in the foreground.
      *
@@ -177,6 +183,8 @@ class TimerViewModel @Inject constructor(
             pomodorosPerCycle = state.pomodorosPerCycleWith(settings),
             keepScreenOn = keepScreenOn,
             screenAlwaysOn = settings.keepScreenOn == KeepScreenOnMode.ALWAYS,
+            vibrationOnly = settings.vibrationOnlyActive,
+            vibrationOnlyFromSettings = settings.vibrationOnly,
             nextSlot = nextSlotFor(state, settings),
         )
     }

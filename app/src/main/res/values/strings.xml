@@ -41,9 +41,13 @@
     <string name="a11y_remaining_seconds_only">%1$s remaining</string>
     <string name="a11y_tomato_progress">%1$s, %2$d%% elapsed</string>
     <string name="a11y_cycle_position">Pomodoro %1$d of %2$d</string>
-    <string name="screen_always_on_label_off">Screen</string>
-    <string name="screen_always_on_label_on">Screen on</string>
+    <string name="screen_always_on_label">Screen</string>
+    <string name="a11y_state_on">On</string>
+    <string name="a11y_state_off">Off</string>
     <string name="a11y_screen_always_on">Keep the screen always on</string>
+    <string name="vibration_only_label">Vibration</string>
+    <string name="a11y_vibration_only">Vibrate only, no sound, until the app is closed</string>
+    <string name="a11y_vibration_only_from_settings">Vibrate only, turned on in Settings</string>
 
     <!-- Statistics -->
     <string name="stats_today">Today</string>
@@ -113,6 +117,8 @@
     <string name="action_done">Done</string>
     <string name="settings_vibration">Vibration</string>
     <string name="settings_vibration_off">Off</string>
+    <string name="settings_vibration_only">Vibration only</string>
+    <string name="settings_vibration_only_sublabel">No sound when a phase ends, just vibration</string>
     <string name="settings_widget_background">Background</string>
     <string name="settings_liquid_animation">Liquid animation</string>
     <string name="settings_liquid_animation_sublabel">The level keeps dropping either way</string>

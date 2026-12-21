@@ -65,6 +65,11 @@ class SettingsDataSource @Inject constructor(
 
     suspend fun setKeepScreenOn(mode: KeepScreenOnMode) = edit(Keys.KEEP_SCREEN_ON) { mode.id }
 
+    suspend fun setVibrationOnly(enabled: Boolean) = edit(Keys.VIBRATION_ONLY) { enabled }
+
+    suspend fun setVibrationOnlySession(enabled: Boolean) =
+        edit(Keys.VIBRATION_ONLY_SESSION) { enabled }
+
     /** Read, decide and write in a single edit, so two quick taps cannot interleave. */
     suspend fun toggleKeepScreenOnAlways() {
         dataStore.edit { prefs ->
@@ -150,6 +155,8 @@ class SettingsDataSource @Inject constructor(
                 .coerceIn(TimerSettings.ALERT_REPEATS_RANGE),
             vibrationSeconds = (this[Keys.VIBRATION_SECONDS] ?: defaults.vibrationSeconds)
                 .coerceIn(TimerSettings.VIBRATION_SECONDS_RANGE),
+            vibrationOnly = this[Keys.VIBRATION_ONLY] ?: defaults.vibrationOnly,
+            vibrationOnlySession = this[Keys.VIBRATION_ONLY_SESSION] ?: defaults.vibrationOnlySession,
             // El interruptor que fue este ajuste solo se lee cuando estaba encendido, y entonces vale
             // ALWAYS: era literalmente lo que hacía. Apagado no se traduce a NEVER, porque respondía a
             // otra pregunta —«no apagues nunca la pantalla»— y decir que no a esa no es decir que no a
@@ -201,6 +208,8 @@ class SettingsDataSource @Inject constructor(
          */
         val RETIRED_ALERT_SOUND = stringPreferencesKey("alert_sound")
         val VIBRATION_SECONDS = intPreferencesKey("vibration_seconds")
+        val VIBRATION_ONLY = booleanPreferencesKey("vibration_only")
+        val VIBRATION_ONLY_SESSION = booleanPreferencesKey("vibration_only_session")
         val KEEP_SCREEN_ON = stringPreferencesKey("keep_screen_on_mode")
 
         /**
