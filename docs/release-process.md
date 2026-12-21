@@ -110,6 +110,19 @@ directamente, sin borrador. Debe acabar con `Successfully finished the upload to
 - **Solo sube el binario y las novedades de su `versionCode`.** La ficha (títulos, descripciones,
   capturas) se escribió a mano en Play Console y el `Fastfile` no la toca, a diferencia del de
   Constanza. El título real es `¡Aquí hay tomate! - Pomodoro` en los dos idiomas; no «corregirlo».
+- **Capturas nuevas de la ficha** (cuando cambia una pantalla): `subir` no las sube. Se copian a una
+  carpeta temporal con la estructura de fastlane —`<es-ES|en-US>/images/{phone,sevenInch,tenInch}Screenshots/1..6.png`,
+  en el orden de `fastlane/metadata/android/*/images/phoneScreenshots`: widget, pomodoro, descanso, fin
+  del intervalo, historial y ajustes— y se suben solas, sin tocar los textos de la ficha. Primero con
+  `validate_only:true`:
+
+  ```bash
+  cd fastlane && fastlane run upload_to_play_store package_name:com.jjrapps.aquihaytomate \
+    metadata_path:<carpeta> skip_upload_apk:true skip_upload_aab:true skip_upload_metadata:true \
+    skip_upload_changelogs:true skip_upload_images:true skip_upload_screenshots:false
+  ```
+
+  Sustituye todas las capturas de cada tipo e idioma presentes en la carpeta.
 - Para dejarla preparada sin publicar: `con-claves 'fastlane subir track:internal release_status:draft'`.
 - Play revisa la versión antes de que llegue a los móviles: de unas horas a un par de días.
 - No definir `SUPPLY_JSON_KEY`: fastlane la lee por su cuenta y gana sin avisar a la clave del `Appfile`.
@@ -165,3 +178,5 @@ de Play ni de la de F-Droid sin desinstalar antes, y desinstalar borra las estad
 |---|---|---|---|---|
 | 1.4.1 | 9 | 2026-11-05 | `fastlane subir`, producción | tag `v1.4.1` sobre `727b616` |
 | 1.5.0 | 10 | 2026-11-16 | `fastlane subir`, producción | tag `v1.5.0` sobre `f05347e`, con GitHub Release |
+| 1.6.0 | 11 | 2026-12-13 | `fastlane subir` + capturas e icono con `upload_to_play_store` | tag `v1.6.0` sobre `99de9c9`, con GitHub Release |
+| 1.7.0 | 12 | 2026-12-21 | `fastlane subir` + capturas con `upload_to_play_store` | tag `v1.7.0` sobre `57946eb`, con GitHub Release |
