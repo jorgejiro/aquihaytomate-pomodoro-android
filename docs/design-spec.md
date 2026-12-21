@@ -212,7 +212,8 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 │                                      │  10 dp
 │    ( ↺ Reiniciar )   ( ▸│ Saltar )   │  fondo oscuro y borde · mínimo 48 dp
 │                                      │  16 dp
-│    ( ☀ Pantalla ) ( 📳 Vibración )   │  interruptores: contorno apagado, relleno encendido
+│            (☀)       (📳)            │  interruptores: círculo de 36 dp, gap 28 dp
+│          PANTALLA  VIBRACIÓN         │  sectionLabel debajo, a 6 dp
 │                                      │  ← el mismo aire, peso 0,675 → el grupo va centrado
 │  SIGUIENTE: DESCANSO · 5 MIN  ●○○○ 1/4│  línea de estado · alto reservado 36 dp
 └──────────────────────────────────────┘  24 dp de aire inferior
@@ -232,7 +233,7 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 | Línea de estado | «Siguiente» (`sectionLabel` `TextMuted`, hasta dos líneas) a la izquierda y los puntos de ciclo a la derecha, en una sola fila de hasta 320 dp con 36 dp de alto reservado y 24 dp de aire inferior. Son lecturas, no acciones, y por eso van juntas y separadas de los botones |
 | Puntos de ciclo | 7 dp Ø, gap 10 dp. Completado: relleno `phase.bright`. Actual: anillo de 1,5 dp `phase.bright` + relleno al 25 %. Pendiente: anillo de 1 dp `TextGhost` |
 | `2/4` | `numberSmall` `TextMuted`, 12 dp a la derecha del último punto |
-| Interruptores (Pantalla, Vibración) | `TimerToggleButton`: dos píldoras a partes iguales bajo los secundarios, 16 dp por debajo, alto mínimo 48 dp, icono de 18 dp y `ControlLabel` a 15 sp. Apagado: contorno de 1 dp `TextMuted`, fondo transparente, tinta `TextSecondary`. Encendido: relleno y borde `phase.bright`, tinta `BackgroundVoid`. El estado lo dice el relleno, no solo el color, y TalkBack los anuncia como interruptores. Sustituyen al antiguo `○ PANTALLA`, que no se leía como botón. Ver `docs/decisions/017-*` y `018-*` |
+| Interruptores (Pantalla, Vibración) | `TimerToggleButton`: un círculo de 36 dp con icono de 17 dp y el nombre debajo en `sectionLabel`, como los ajustes rápidos del sistema. Pesan menos que Reiniciar y Saltar, pero el círculo los hace leer como botón. Van en pareja centrada, 28 dp entre ellos y 16 dp bajo los secundarios. Apagado: anillo de 1 dp `TextMuted`, icono `TextSecondary`, nombre `TextMuted`. Encendido: disco relleno `phase.bright`, icono `BackgroundVoid`, nombre `phase.bright`. El estado lo dice el relleno, no solo el color. Toda la columna es zona táctil (mínimo 64 dp de ancho) y TalkBack los anuncia como interruptores. Sustituyen al antiguo `○ PANTALLA`, que no se leía como botón. Ver `docs/decisions/017-*` y `018-*` |
 
 **El reparto vertical no es un `Arrangement.Center` con espaciados fijos.** El aire libre se divide en tres `Spacer` con peso: **1 encima del tomate** y **0,675 a cada lado del grupo de controles**, con los puntos de ciclo pegados al borde inferior a 32 dp. Tres razones:
 

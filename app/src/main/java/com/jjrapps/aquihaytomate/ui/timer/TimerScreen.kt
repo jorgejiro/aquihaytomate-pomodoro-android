@@ -104,6 +104,9 @@ private val STATUS_LINE_GAP = 16.dp
 private const val NEXT_UP_MAX_LINES = 2
 
 private val BUTTON_GAP = 10.dp
+
+/** Between the two round switches: enough that they read as two, close enough to read as a pair. */
+private val TOGGLE_GAP = 28.dp
 private val CONTROL_WIDTH = 320.dp
 
 /**
@@ -364,7 +367,8 @@ private fun TimerControls(
 
 /**
  * The two switches of the screen: keep it on, and vibrate instead of ringing. They change how the app
- * behaves, not the pomodoro, so they sit under the actions as outlined pills that fill in when on.
+ * behaves, not the pomodoro, so they sit under the actions as small round buttons that weigh less than
+ * them, centred as a pair.
  */
 @Composable
 private fun TimerToggles(
@@ -372,10 +376,7 @@ private fun TimerToggles(
     accent: Color,
     actions: TimerActions,
 ) {
-    Row(
-        modifier = Modifier.widthIn(max = CONTROL_WIDTH).fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
-    ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TOGGLE_GAP)) {
         TimerToggleButton(
             label = stringResource(R.string.screen_always_on_label),
             icon = R.drawable.ic_screen_on,
@@ -383,7 +384,6 @@ private fun TimerToggles(
             accent = accent,
             contentDescription = stringResource(R.string.a11y_screen_always_on),
             onClick = actions.onScreenAlwaysOnClick,
-            modifier = Modifier.weight(1f),
         )
         TimerToggleButton(
             label = stringResource(R.string.vibration_only_label),
@@ -398,7 +398,6 @@ private fun TimerToggles(
                 },
             ),
             onClick = actions.onVibrationOnlyClick,
-            modifier = Modifier.weight(1f),
         )
     }
 }

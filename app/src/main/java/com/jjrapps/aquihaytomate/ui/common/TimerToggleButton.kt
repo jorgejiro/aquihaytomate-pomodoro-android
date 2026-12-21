@@ -1,58 +1,60 @@
 package com.jjrapps.aquihaytomate.ui.common
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jjrapps.aquihaytomate.R
 import com.jjrapps.aquihaytomate.ui.theme.AmbarBright
 import com.jjrapps.aquihaytomate.ui.theme.AquiHayTomateTheme
 import com.jjrapps.aquihaytomate.ui.theme.BackgroundVoid
-import com.jjrapps.aquihaytomate.ui.theme.ControlLabel
+import com.jjrapps.aquihaytomate.ui.theme.SectionLabelStyle
 import com.jjrapps.aquihaytomate.ui.theme.TextMuted
 import com.jjrapps.aquihaytomate.ui.theme.TextSecondary
 import com.jjrapps.aquihaytomate.ui.theme.TomateBright
 
-private val TOUCH_HEIGHT = 48.dp
-private val ICON_SIZE = 18.dp
-private val ICON_GAP = 6.dp
+private val CIRCLE_SIZE = 36.dp
+private val ICON_SIZE = 17.dp
+private val CIRCLE_TO_LABEL = 6.dp
+private val RING_WIDTH = 1.dp
+
+/** The touch target is at least this wide, whatever the label: 48 dp is the accessibility minimum. */
+private val MIN_TOUCH_WIDTH = 64.dp
 
 /**
- * A switch of the Timer screen — "screen always on", "vibration only" — drawn as a pill button.
+ * A switch of the Timer screen — "screen always on", "vibration only" — drawn as a small round button
+ * with its name underneath, the way the quick settings of the phone are.
  *
- * The old screen toggle was a dot and a word with no box, and it did not read as something to tap. This
- * one has the shape of the action buttons above it, so it is obviously a button, and tells its state by
- * **fill**, not by colour alone: off it is an outline in muted ink, on it is a solid pill in the phase
- * accent with black ink. Screen readers hear it as a switch, with its on/off state.
-
+ * It is meant to weigh less than the actions on the pomodoro above it, but still read as a button: the
+ * circle is what says "tap me", which the old dot-and-word toggle did not. The state is told by **fill**,
+ * not by colour alone: off it is a ring in muted ink, on it is a solid disc in the phase accent with a
+ * black icon, and the name turns the accent too. The whole column — circle and name — is the touch target,
+ * well over 48 dp, and screen readers hear it as a switch.
  */
 @Composable
 fun TimerToggleButton(
@@ -64,36 +66,42 @@ fun TimerToggleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val on = stringResource(R.string.a11y_state_on)
-    val off = stringResource(R.string.a11y_state_off)
-
-    OutlinedButton(
-        onClick = onClick,
+    Column(
         modifier = modifier
-            .heightIn(min = TOUCH_HEIGHT)
-            .semantics {
-                this.contentDescription = contentDescription
-                role = Role.Switch
-                toggleableState = ToggleableState(checked)
-                stateDescription = if (checked) on else off
-            },
-        shape = CircleShape,
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (checked) accent else Color.Transparent,
-            contentColor = if (checked) BackgroundVoid else TextSecondary,
-        ),
-        border = BorderStroke(1.dp, if (checked) accent else TextMuted),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            .widthIn(min = MIN_TOUCH_WIDTH)
+            .clip(RoundedCornerShape(12.dp))
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { onClick() })
+            .semantics { this.contentDescription = contentDescription }
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ICON_SIZE))
-        Spacer(Modifier.width(ICON_GAP))
+        Box(
+            modifier = Modifier
+                .size(CIRCLE_SIZE)
+                .clip(CircleShape)
+                .then(
+                    if (checked) {
+                        Modifier.background(accent)
+                    } else {
+                        Modifier.border(RING_WIDTH, TextMuted, CircleShape)
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                tint = if (checked) BackgroundVoid else TextSecondary,
+                modifier = Modifier.size(ICON_SIZE),
+            )
+        }
+        Spacer(Modifier.height(CIRCLE_TO_LABEL))
         Text(
-            text = label,
-            style = ControlLabel,
-            fontSize = 15.sp,
-            letterSpacing = 0.sp,
+            text = label.uppercase(),
+            style = SectionLabelStyle,
+            color = if (checked) accent else TextMuted,
+            textAlign = TextAlign.Center,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -102,28 +110,9 @@ fun TimerToggleButton(
 @Composable
 private fun TimerToggleButtonPreview() {
     AquiHayTomateTheme {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            TimerToggleButton(
-                label = "Pantalla",
-                icon = R.drawable.ic_screen_on,
-                checked = false,
-                accent = TomateBright,
-                contentDescription = "",
-                onClick = {},
-                modifier = Modifier.weight(1f),
-            )
-            TimerToggleButton(
-                label = "Vibración",
-                icon = R.drawable.ic_vibration,
-                checked = true,
-                accent = TomateBright,
-                contentDescription = "",
-                onClick = {},
-                modifier = Modifier.weight(1f),
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.padding(16.dp)) {
+            TimerToggleButton("Pantalla", R.drawable.ic_screen_on, false, TomateBright, "", {})
+            TimerToggleButton("Vibración", R.drawable.ic_vibration, true, TomateBright, "", {})
         }
     }
 }
@@ -132,13 +121,6 @@ private fun TimerToggleButtonPreview() {
 @Composable
 private fun TimerToggleButtonBreakPreview() {
     AquiHayTomateTheme {
-        TimerToggleButton(
-            label = "Pantalla",
-            icon = R.drawable.ic_screen_on,
-            checked = true,
-            accent = AmbarBright,
-            contentDescription = "",
-            onClick = {},
-        )
+        TimerToggleButton("Pantalla", R.drawable.ic_screen_on, true, AmbarBright, "", {}, Modifier.padding(16.dp))
     }
 }

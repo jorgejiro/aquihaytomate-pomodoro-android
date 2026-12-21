@@ -42,8 +42,6 @@
     <string name="a11y_tomato_progress">%1$s, %2$d%% elapsed</string>
     <string name="a11y_cycle_position">Pomodoro %1$d of %2$d</string>
     <string name="screen_always_on_label">Screen</string>
-    <string name="a11y_state_on">On</string>
-    <string name="a11y_state_off">Off</string>
     <string name="a11y_screen_always_on">Keep the screen always on</string>
     <string name="vibration_only_label">Vibration</string>
     <string name="a11y_vibration_only">Vibrate only, no sound, until the app is closed</string>
