@@ -17,7 +17,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
 /**
- * Dark only, on purpose. No light scheme, no dynamic colour. See CLAUDE.md §1.
+ * Dark only, on purpose. No light scheme, no dynamic colour. See docs/guia-del-proyecto.md §1.
  * Material 3 slots are mapped onto our own semantic palette so that stray Material components
  * (ripples, bottom sheets) do not fall back to purple.
  */

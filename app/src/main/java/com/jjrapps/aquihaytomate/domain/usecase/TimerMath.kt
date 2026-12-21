@@ -29,7 +29,7 @@ object TimerMath {
      * responses: after a reboot the monotonic deadline is stale and the wall clock is the only
      * reference left, whereas after a clock change the monotonic deadline is the *only* trustworthy
      * one. Keying off the epoch delta cannot tell them apart and would make the pomodoro jump by
-     * however much the clock moved, which CLAUDE.md §6 forbids and the resilience checklist §10.4
+     * however much the clock moved, which docs/guia-del-proyecto.md §6 forbids and the resilience checklist §10.4
      * tests for.
      *
      * The bound is exact rather than heuristic: while a slot runs, the deadline was last written as

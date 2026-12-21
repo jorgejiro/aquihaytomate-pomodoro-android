@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.map
  *
  * The DAO only groups by day; the rollup happens here in Kotlin with an injected [Locale], because
  * SQLite decides the first day of the week on its own and knows nothing about `WeekFields`. See
- * CLAUDE.md §5.
+ * docs/guia-del-proyecto.md §5.
  */
 class GetPeriodStatsUseCase @Inject constructor(
     private val statsRepository: StatsRepository,

@@ -23,7 +23,7 @@ al mirarlo aparecieron dos cosas.
 por el ADR 004: el sonido y la vibración los toca `AlertPlayer`, no el canal. Pero ese flag hace más que
 callar — marca la notificación como **no alertante**, y con ello:
 
-- pierde el heads-up que `CLAUDE.md` §3 da por supuesto al renunciar a `USE_FULL_SCREEN_INTENT`;
+- pierde el heads-up que `docs/guia-del-proyecto.md` §3 da por supuesto al renunciar a `USE_FULL_SCREEN_INTENT`;
 - cae en la bandeja «silenciosas», que es la que los relojes emparejados tienden a no reenviar.
 
 El canal `timer_alerts` sigue mudo por su cuenta (`setSound(null, null)`, `enableVibration(false)`), así

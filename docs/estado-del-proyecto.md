@@ -1,7 +1,7 @@
 # Estado del proyecto — dónde se quedó y por qué
 
 > Documento de reentrada. Si vuelves a esta app dentro de seis meses —tú o un agente—, **lee esto antes que
-> nada**: `CLAUDE.md` dice cómo se trabaja aquí, `docs/design-spec.md` cómo se ve, y esto **por qué está
+> nada**: `AGENTS.md` dice cómo se trabaja aquí, `docs/design-spec.md` cómo se ve, y esto **por qué está
 > como está** y con qué trampas de plataforma nos hemos peleado ya.
 >
 > Última revisión: 2026-08-10 · Versión publicada: **1.1.0 (versionCode 4)** · Lista para subir: **1.2.0 (versionCode 5)**
@@ -32,7 +32,7 @@ wallpaper negro, que es el que usa el autor. Lo mismo la placa del widget. Ver `
 | Aviso de fin de intervalo | Llega al Garmin con dos acciones, verificado por el autor |
 
 **Lo que no está verificado en dispositivo**, y por eso la recomendación de subir primero a pruebas
-internas: los escenarios de §10 de `CLAUDE.md` que exigen tiempo o condiciones raras — pantalla apagada un
+internas: los escenarios de §10 de `docs/guia-del-proyecto.md` que exigen tiempo o condiciones raras — pantalla apagada un
 slot entero, swipe desde recientes, reinicio a mitad de pomodoro, batería restringida, y el widget en Pixel
 Launcher y One UI además de Nova.
 

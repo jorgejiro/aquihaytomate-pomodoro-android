@@ -7,7 +7,7 @@
   otherwise vanish into a dark wallpaper. It does vanish — and that is fine, because what has to be seen is
   the tomato, and the tomato is always there. What the hairline actually did was ring the widget with a grey
   outline that reads as dirt on the home screen and goes against the «no cards, no boxes» of §1 of
-  CLAUDE.md. Over a light wallpaper the black plate already cuts its own silhouette.
+  docs/guia-del-proyecto.md. Over a light wallpaper the black plate already cuts its own silhouette.
   See docs/design-spec.md §7.1.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"

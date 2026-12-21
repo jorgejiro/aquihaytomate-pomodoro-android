@@ -32,7 +32,7 @@ import timber.log.Timber
  * Layer 2 of the engine: the mechanism that actually runs the countdown, and the only one that needs no
  * permission from the user.
  *
- * It lives only while the timer is `RUNNING`. See CLAUDE.md §6 for the rules this file must not break;
+ * It lives only while the timer is `RUNNING`. See docs/guia-del-proyecto.md §6 for the rules this file must not break;
  * the two that shape the code most:
  *
  * - **A foreground service does not keep the CPU awake.** The process survives, but the device suspends

@@ -219,17 +219,21 @@ With neither, the release build is left unsigned and debug builds are unaffected
 ├── docs/
 │   ├── decisions/                # Architecture decision records
 │   ├── design-spec.md            # Full visual specification
+│   ├── guia-del-proyecto.md       # Product and architecture reference
 │   └── store-assets/             # Play Store icon, feature graphic and screenshots
 ├── gradle/libs.versions.toml     # Version Catalog
 ├── CHANGELOG.md
-└── CLAUDE.md                     # Project guide: stack, conventions, architecture, roadmap
+├── AGENTS.md                     # Shared repository instructions
+└── CLAUDE.md                     # Imports AGENTS.md for Claude Code
 ```
 
 ---
 
 ## 📚 Documentation
 
-- [`CLAUDE.md`](CLAUDE.md) — project guide: stack, conventions, architecture, roadmap.
+- [`AGENTS.md`](AGENTS.md) — shared repository instructions. Claude Code uses the same file via
+  [`CLAUDE.md`](CLAUDE.md).
+- [Project guide](docs/guia-del-proyecto.md) — product, architecture, roadmap, and manual checks.
 - [`docs/design-spec.md`](docs/design-spec.md) — full visual specification.
 - [`docs/decisions/`](docs/decisions/) — architecture decision records.
 - [`docs/play-store-publication-texts.md`](docs/play-store-publication-texts.md) — store listing and

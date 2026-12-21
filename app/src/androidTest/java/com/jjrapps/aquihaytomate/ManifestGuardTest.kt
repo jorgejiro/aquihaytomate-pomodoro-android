@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Guards the manifest rules from CLAUDE.md §3 that would only be caught by a Play rejection
+ * Guards the manifest rules from docs/guia-del-proyecto.md §3 that would only be caught by a Play rejection
  * otherwise, which is far too late.
  */
 @RunWith(AndroidJUnit4::class)
@@ -34,7 +34,7 @@ class ManifestGuardTest {
     fun useExactAlarmIsNeverDeclared() {
         assertFalse(
             "USE_EXACT_ALARM is reserved by Play for alarm clocks and calendars. " +
-                "The exact alarm is only a backstop here; see CLAUDE.md §3.",
+                "The exact alarm is only a backstop here; see docs/guia-del-proyecto.md §3.",
             declaredPermissions.contains("android.permission.USE_EXACT_ALARM"),
         )
     }
@@ -77,7 +77,7 @@ class ManifestGuardTest {
 
         assertNotNull("PomodoroTimerService is not declared in the manifest", service)
         assertEquals(
-            "Only specialUse is allowed; see CLAUDE.md §3",
+            "Only specialUse is allowed; see docs/guia-del-proyecto.md §3",
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
             service!!.foregroundServiceType,
         )
@@ -116,7 +116,7 @@ class ManifestGuardTest {
         )
     }
 
-    /** One cell is the whole point of the project; see CLAUDE.md §2.5. */
+    /** One cell is the whole point of the project; see docs/guia-del-proyecto.md §2.5. */
     @Test
     fun theWidgetIsOneCellAndNotResizable() {
         assertEquals(1, widgetProvider.targetCellWidth)

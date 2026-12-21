@@ -7,7 +7,7 @@ import java.time.LocalDate
 /**
  * Projection of the daily aggregation. This is as far as SQL goes: weeks, months and streaks are
  * computed in Kotlin, because `strftime('%Y-%W')` decides the first day of the week on its own and
- * knows nothing about `WeekFields.of(locale)`. See CLAUDE.md §5.
+ * knows nothing about `WeekFields.of(locale)`. See docs/guia-del-proyecto.md §5.
  */
 data class DayTotals(
     @ColumnInfo(name = "local_date")

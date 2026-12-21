@@ -192,7 +192,7 @@ vista antes de decidir:
 - `docs/store-assets/generar-assets.py` — reproduce los `pathData` del icono; de ahí salen
   `icono-play-512.png` y el gráfico de funciones. Se actualiza y se vuelve a ejecutar.
 - `docs/design-spec.md` §9 — la tabla de assets y el párrafo del ADR sobre la placa.
-- `CLAUDE.md` §11 — el punto de branding del icono adaptativo.
+- `docs/guia-del-proyecto.md` §11 — el punto de branding del icono adaptativo.
 - La ficha de Play — el icono de 512 hay que volver a subirlo a mano.
 
 **El widget no entra en esto.** Tiene su propio lenguaje —líquido más glifo de la acción— y el dial no

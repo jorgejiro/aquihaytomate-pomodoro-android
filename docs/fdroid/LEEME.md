@@ -37,7 +37,7 @@ abrir un merge request allí con la receta.
   `AutoUpdateMode: Version`, F-Droid detecta cada tag `vX.Y.Z` nuevo, lee `versionCode` y
   `versionName` de `app/build.gradle.kts` y añade el build. Basta con seguir etiquetando las releases.
 - **El changelog de cada versión** va en `fastlane/metadata/android/<idioma>/changelogs/<versionCode>.txt`,
-  con un máximo de 500 caracteres. Sirve el mismo texto que las notas de Play. Ver CLAUDE.md §2.7.
+  con un máximo de 500 caracteres. Sirve el mismo texto que las notas de Play. Ver docs/guia-del-proyecto.md §2.7.
 - **La ficha de fastlane es una copia de la de Play.** Si cambian los textos de
   `docs/play-store-publication-texts.md` o `docs/play-release-notes.md`, o las capturas de
   `docs/store-assets/`, hay que volver a copiarlos aquí.

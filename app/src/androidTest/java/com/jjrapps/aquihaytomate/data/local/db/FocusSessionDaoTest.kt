@@ -64,7 +64,7 @@ class FocusSessionDaoTest {
     /**
      * The heart of the idempotency story: the service and the backup alarm may both close the same
      * slot, and the unique index makes the second insert a no-op instead of a duplicate pomodoro.
-     * See CLAUDE.md §5.
+     * See docs/guia-del-proyecto.md §5.
      */
     @Test
     fun insertingTheSameSlotTwiceIsIgnored() = runTest {

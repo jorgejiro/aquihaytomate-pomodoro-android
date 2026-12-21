@@ -20,7 +20,7 @@ En la primera prueba en dispositivo real aparecieron dos problemas:
    con la pantalla que despachó en el primer arranque.
 
 La tensión de fondo: `SCHEDULE_EXACT_ALARM` **no se puede** volver obligatorio de verdad. Google Play
-reserva `USE_EXACT_ALARM` a despertadores y calendarios (CLAUDE.md §3), el usuario puede denegar
+reserva `USE_EXACT_ALARM` a despertadores y calendarios (docs/guia-del-proyecto.md §3), el usuario puede denegar
 `POST_NOTIFICATIONS` para siempre, y no hay API que fuerce ninguno de los dos.
 
 ## Decisión
@@ -43,12 +43,12 @@ puntualidad y no como un fallo, que es lo que es.
 ## Alternativas descartadas
 
 - **Dejarlo como «opcional» y arreglar solo el estado visual.** Resuelve el problema 1 y no el 2. La
-  fiabilidad del temporizador es el principio de producto número tres de CLAUDE.md; pedirla en voz baja
+  fiabilidad del temporizador es el principio de producto número tres de docs/guia-del-proyecto.md; pedirla en voz baja
   en la única pantalla donde el usuario está dispuesto a configurar cosas es tirar la oportunidad.
 - **Bloquear el onboarding sin salida hasta conceder los dos.** Un usuario que deniega
   `POST_NOTIFICATIONS` en el diálogo del sistema no vuelve a verlo: quedaría encerrado en el onboarding
   con la única vía de los ajustes del sistema, y en algunos OEM ni eso. Es un cierre en falso.
-- **Declarar `USE_EXACT_ALARM` y quitarse el problema.** Vetado por CLAUDE.md §3 y por la revisión de
+- **Declarar `USE_EXACT_ALARM` y quitarse el problema.** Vetado por docs/guia-del-proyecto.md §3 y por la revisión de
   Play: la app no es un despertador ni un calendario.
 - **Pedir los permisos justo antes de iniciar el primer pomodoro, no en el onboarding.** Es el patrón
   «in-context» y sería más fino, pero pone un diálogo del sistema entre el usuario y el primer `INICIAR`,

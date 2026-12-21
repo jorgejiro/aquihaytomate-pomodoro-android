@@ -48,7 +48,7 @@ class SlotPlannerTest {
         assertEquals(4, next.completedFocusInCycle)
     }
 
-    // CLAUDE.md §6: skipping a focus must never bring the long break closer.
+    // docs/guia-del-proyecto.md §6: skipping a focus must never bring the long break closer.
     @Test
     fun `a skipped focus leads to a short break and leaves the cycle where it was`() {
         val next = plan(SlotType.FOCUS, completedFocusInCycle = 2, completedFully = false)

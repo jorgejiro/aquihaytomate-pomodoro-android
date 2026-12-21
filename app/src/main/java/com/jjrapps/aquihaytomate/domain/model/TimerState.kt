@@ -6,7 +6,7 @@ package com.jjrapps.aquihaytomate.domain.model
  * and the service alike. **Nothing ticks on it** — the remaining time is always derived from the
  * deadlines by [com.jjrapps.aquihaytomate.domain.usecase.TimerMath].
  *
- * See CLAUDE.md §6 and docs/decisions/002-motor-del-temporizador-hibrido.md.
+ * See docs/guia-del-proyecto.md §6 and docs/decisions/002-motor-del-temporizador-hibrido.md.
  *
  * @param sessionId epoch millis at which the current batch started; groups the slots of one run and
  *   doubles as the grouping key in `focus_session`. Zero when no batch has begun.

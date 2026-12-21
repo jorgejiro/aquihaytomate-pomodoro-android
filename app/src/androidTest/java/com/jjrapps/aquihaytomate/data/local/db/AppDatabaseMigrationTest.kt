@@ -44,7 +44,7 @@ class AppDatabaseMigrationTest {
 
                 assertTrue(
                     "UNIQUE(session_id, slot_index) is architecture, not an optimisation. " +
-                        "See CLAUDE.md §5. Found: $indices",
+                        "See docs/guia-del-proyecto.md §5. Found: $indices",
                     indices.any { it.contains("session_id") && it.contains("slot_index") },
                 )
             }

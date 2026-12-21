@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Layer 1 of the engine: the persisted single source of truth. Four consumers read it — the UI, the
  * widget, the notification and the service — and it has to outlive the process, which is why it is
- * never a `StateFlow` in a service or a singleton. See CLAUDE.md §6.
+ * never a `StateFlow` in a service or a singleton. See docs/guia-del-proyecto.md §6.
  */
 interface TimerStateRepository {
 
