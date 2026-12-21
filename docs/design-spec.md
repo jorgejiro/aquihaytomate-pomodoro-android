@@ -246,6 +246,7 @@ Hasta la 1.7 el grupo de acciones y los dos interruptores flotaban en mitad del 
 | Control | Visible cuando | Por qué |
 |---|---|---|
 | `REINICIAR` | `status != IDLE` | En `IDLE` no hay progreso que tirar, y `ResetTimerUseCase` no haría nada |
+| `NUEVO CICLO` | `IDLE` con pomodoros completados en el ciclo **o** con un descanso pendiente | Ocupa el hueco de `REINICIAR`, con su mismo icono, y vuelve a `1/4`. Nunca coinciden. Ver `docs/decisions/019-*` |
 | `SALTAR` | `status != IDLE` **o** el slot pendiente es un descanso | Saltarse un descanso que aún no ha empezado es algo que se quiere de verdad; saltarse el primer enfoque antes de empezarlo lleva a un descanso que nadie ha ganado |
 
 **La línea «SIGUIENTE: DESCANSO · 5 MIN»** sale de `SlotPlanner.upcomingSlot(state, settings)`, la misma función pura que usa la notificación ongoing y la misma que ejecuta el motor cuando el slot termina de verdad. No se muestra en `RINGING`: allí el estado ya apunta al slot siguiente, así que la predicción hablaría del que viene *después*, y el control primario ya nombra el inmediato.

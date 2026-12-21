@@ -12,6 +12,7 @@ import com.jjrapps.aquihaytomate.domain.usecase.PauseTimerUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ReconcileTimerUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.RecordFocusSlotUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ResetTimerUseCase
+import com.jjrapps.aquihaytomate.domain.usecase.RestartCycleUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.SkipSlotUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.StartFreshDayUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.StartTimerUseCase
@@ -88,6 +89,7 @@ class TimerViewModelTest {
                 clock,
                 elapsed,
             ),
+            restartCycle = RestartCycleUseCase(timerState, settings, sync, clock),
             skipSlot = SkipSlotUseCase(timerState, settings, recordFocusSlot, sync, clock, elapsed),
             completeSlot = complete,
             reconcileTimer = ReconcileTimerUseCase(
@@ -259,6 +261,47 @@ class TimerViewModelTest {
             assertEquals("25:00", state.timeText)
             assertEquals(1f, state.fillFraction, 0.0001f)
             assertFalse(state.showReset)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `a new cycle takes the place of reset once stopped mid cycle`() = runTest(dispatcher) {
+        timerState.update {
+            it.copy(completedFocusInCycle = 2, sessionId = startEpochMs, lastActivityEpochMs = startEpochMs)
+        }
+        val vm = viewModel()
+        vm.uiState.test {
+            skipItems(1)
+            val stopped = awaitItem() as TimerUiState.Success
+            assertEquals(3, stopped.cyclePosition)
+            assertTrue(stopped.showNewCycle)
+            assertFalse(stopped.showReset)
+
+            vm.onPrimaryControlClick()
+            runCurrent()
+            val running = expectMostRecentItem() as TimerUiState.Success
+            assertFalse(running.showNewCycle)
+            assertTrue(running.showReset)
+
+            vm.onResetClick()
+            runCurrent()
+            assertTrue((expectMostRecentItem() as TimerUiState.Success).showNewCycle)
+
+            // The second half of a double tap on reset lands on the button that replaced it.
+            elapsed.advanceBy(300L)
+            vm.onNewCycleClick()
+            runCurrent()
+            expectNoEvents()
+            assertEquals(2, timerState.current().completedFocusInCycle)
+
+            elapsed.advanceBy(700L)
+            vm.onNewCycleClick()
+            runCurrent()
+            val fresh = expectMostRecentItem() as TimerUiState.Success
+            assertEquals(1, fresh.cyclePosition)
+            assertFalse(fresh.showNewCycle)
+            assertFalse(fresh.showReset)
             cancelAndIgnoreRemainingEvents()
         }
     }

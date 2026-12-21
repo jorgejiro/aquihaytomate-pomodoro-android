@@ -54,6 +54,7 @@ class TimerEngineTest {
     private val toggle = ToggleTimerUseCase(timerState, start, pause)
     private val reset =
         ResetTimerUseCase(timerState, settings, recordFocusSlot, sync, clock, elapsed)
+    private val restartCycle = RestartCycleUseCase(timerState, settings, sync, clock)
     private val skip = SkipSlotUseCase(timerState, settings, recordFocusSlot, sync, clock, elapsed)
     private val complete =
         CompleteSlotUseCase(timerState, settings, recordFocusSlot, alerts, runtime, sync, clock, elapsed)
@@ -732,6 +733,102 @@ class TimerEngineTest {
         reset()
 
         assertEquals(8 * 60_000L, stats.recorded.single().actualFocusMs)
+    }
+
+    // ─── A new cycle ────────────────────────────────────────────────────────
+
+    /** One pomodoro and its break done, and the second pomodoro reset three minutes in. */
+    private suspend fun stopMidCycle() {
+        settings.set(TimerSettings(autoStartBreak = false))
+        start()
+        advance(focusMs)
+        complete()
+        start()
+        advance(shortBreakMs)
+        complete()
+        start()
+        advance(3 * 60_000L)
+        reset()
+    }
+
+    @Test
+    fun `a new cycle goes back to a stopped first pomodoro in a batch of its own`() = runTest {
+        stopMidCycle()
+        val firstBatch = state().sessionId
+        val recordedBefore = stats.recorded.toList()
+        assertTrue(state().canRestartCycle)
+        assertTrue(runtime.ongoingVisible)
+
+        assertTrue(restartCycle())
+
+        val state = state()
+        assertEquals(TimerStatus.IDLE, state.status)
+        assertEquals(SlotType.FOCUS, state.slotType)
+        assertEquals(0, state.completedFocusInCycle)
+        assertEquals(1, state.cyclePosition)
+        assertEquals(0, state.slotIndex)
+        assertEquals(0L, state.sessionId)
+        assertEquals(clock.millis(), state.lastActivityEpochMs)
+        assertEquals(focusMs, remaining())
+        assertFalse(state.canRestartCycle)
+        assertFalse("Sin tanda en curso no hay nada que anunciar", runtime.ongoingVisible)
+        assertEquals("El histórico no se toca", recordedBefore, stats.recorded.toList())
+
+        start()
+        assertTrue(state().sessionId != firstBatch)
+        advance(focusMs)
+        complete()
+        assertEquals(1, state().completedFocusInCycle)
+        assertEquals(recordedBefore.size + 1, stats.recorded.size)
+    }
+
+    @Test
+    fun `a new cycle leaves behind a break that was waiting`() = runTest {
+        start()
+        skip()
+        reset()
+        assertEquals(SlotType.SHORT_BREAK, state().slotType)
+        assertEquals(0, state().completedFocusInCycle)
+
+        assertTrue(restartCycle())
+
+        assertEquals(SlotType.FOCUS, state().slotType)
+    }
+
+    @Test
+    fun `a new cycle does nothing on the first pomodoro`() = runTest {
+        assertFalse(restartCycle())
+
+        start()
+        advance(60_000L)
+        reset()
+        val before = state()
+
+        assertFalse(restartCycle())
+        assertEquals(before, state())
+    }
+
+    @Test
+    fun `a new cycle never touches a timer under way`() = runTest {
+        stopMidCycle()
+
+        start()
+        val running = state()
+        assertFalse(restartCycle())
+        assertEquals(running, state())
+
+        pause()
+        val paused = state()
+        assertFalse(restartCycle())
+        assertEquals(paused, state())
+
+        resume()
+        advance(focusMs)
+        complete()
+        val ringing = state()
+        assertEquals(TimerStatus.RINGING, ringing.status)
+        assertFalse(restartCycle())
+        assertEquals(ringing, state())
     }
 
     // ─── Reconciling ────────────────────────────────────────────────────────

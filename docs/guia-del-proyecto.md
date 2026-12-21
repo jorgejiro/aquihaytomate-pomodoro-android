@@ -40,7 +40,7 @@ El nombre juega con el tomate (*pomodoro* en italiano, de donde viene el nombre 
 - La cifra del tiempo restante centrada, **en negativo** donde el líquido la cubre (blanca sobre el hueco, negra sobre el rojo).
 - Etiqueta de fase debajo: `ENFOQUE` / `DESCANSO` / `DESCANSO LARGO` / `¡TIEMPO!`.
 - Control primario en texto, sin caja: `▸ INICIAR` / `❚❚ PAUSAR` / `▸ REANUDAR`. **Tocar el círculo hace lo mismo que el control primario**: es el objetivo táctil más grande de la pantalla.
-- Controles secundarios `REINICIAR` y `SALTAR` en una fila debajo, con su hueco reservado para que el tomate no salte al aparecer. Son las tres acciones que tiene un pomodoro en marcha, y **saltar tiene que estar en la pantalla, no solo en la notificación**.
+- Controles secundarios `REINICIAR` y `SALTAR` en una fila debajo, con su hueco reservado para que el tomate no salte al aparecer. Son las tres acciones que tiene un pomodoro en marcha, y **saltar tiene que estar en la pantalla, no solo en la notificación**. Parado a mitad de ciclo, el hueco de `REINICIAR` ofrece `NUEVO CICLO`, que vuelve a `1/4`. Ver `docs/decisions/019-*`.
 - Línea `SIGUIENTE: DESCANSO · 5 MIN`, de `SlotPlanner.upcomingSlot` — la misma función pura que alimenta la notificación ongoing.
 - **En horizontal el bloque se parte en dos columnas** —tomate a la izquierda, controles a la derecha—, porque en vertical no cabía y `SALTAR` se salía de la pantalla. Ver `docs/design-spec.md` §5.1.
 - Puntos de ciclo **pegados al borde inferior** (`● ● ○ ○   2/4`) indicando en qué pomodoro del ciclo vamos. No forman parte del grupo de controles.
@@ -265,6 +265,7 @@ app/
           SkipSlotUseCase.kt · ResetTimerUseCase.kt · ToggleTimerUseCase.kt
           CompleteSlotUseCase.kt       # registra + alerta + planifica; IDEMPOTENTE
           ReconcileTimerUseCase.kt     # repara el estado tras muerte del proceso o reinicio
+          RestartCycleUseCase.kt       # vuelve a 1/4 a mano, con el temporizador parado
           StartFreshDayUseCase.kt      # barre el ciclo que quedó de un día anterior
           ObserveTimerStateUseCase.kt · ObserveSettingsUseCase.kt
           GetTodayStatsUseCase.kt · GetPeriodStatsUseCase.kt · GetStreakUseCase.kt

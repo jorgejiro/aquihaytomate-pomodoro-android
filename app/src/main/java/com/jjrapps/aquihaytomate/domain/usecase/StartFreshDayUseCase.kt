@@ -1,6 +1,5 @@
 package com.jjrapps.aquihaytomate.domain.usecase
 
-import com.jjrapps.aquihaytomate.domain.model.TimerState
 import com.jjrapps.aquihaytomate.domain.model.TimerStatus
 import com.jjrapps.aquihaytomate.domain.repository.SettingsRepository
 import com.jjrapps.aquihaytomate.domain.repository.TimerNotifier
@@ -67,9 +66,7 @@ class StartFreshDayUseCase @Inject constructor(
             if (!stillStale) {
                 null
             } else {
-                // A brand new batch: `sessionId` back to zero, so the next start opens one of today
-                // rather than appending to yesterday's.
-                TimerState.idle(settings).copy(lastActivityEpochMs = nowEpochMs)
+                TimerTransitions.freshCycle(settings, nowEpochMs)
             }
         }
 
