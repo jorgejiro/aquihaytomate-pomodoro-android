@@ -18,6 +18,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ## [1.8.0] — 2026-12-21 (versionCode 13)
 
+**Enviada a Google Play el 2026-12-21**, con las capturas nuevas de la ficha; a F-Droid, con el tag
+`v1.8.0`, y con GitHub Release.
+
 - Los botones de pantalla encendida y vibración pasan a las esquinas superiores del temporizador, solo
   con su icono.
 - Pausar, Reiniciar y Saltar bajan, cerca del pulgar, y el tomate queda centrado entre ambos.

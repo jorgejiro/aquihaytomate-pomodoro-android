@@ -180,3 +180,4 @@ de Play ni de la de F-Droid sin desinstalar antes, y desinstalar borra las estad
 | 1.5.0 | 10 | 2026-11-16 | `fastlane subir`, producción | tag `v1.5.0` sobre `f05347e`, con GitHub Release |
 | 1.6.0 | 11 | 2026-12-13 | `fastlane subir` + capturas e icono con `upload_to_play_store` | tag `v1.6.0` sobre `99de9c9`, con GitHub Release |
 | 1.7.0 | 12 | 2026-12-21 | `fastlane subir` + capturas con `upload_to_play_store` | tag `v1.7.0` sobre `57946eb`, con GitHub Release |
+| 1.8.0 | 13 | 2026-12-21 | `fastlane subir` + capturas con `upload_to_play_store` | tag `v1.8.0` sobre `35c320e`, con GitHub Release |
