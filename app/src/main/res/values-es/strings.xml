@@ -218,6 +218,11 @@
     <string name="changelog_title">Novedades</string>
     <string name="changelog_current_badge">Actual</string>
 
+    <string-array name="changelog_1_8_1">
+        <item>En un plegable abierto y en horizontal, los botones del temporizador quedan más arriba, a la altura del tomate.</item>
+        <item>El nombre de la fase (Enfoque, Descanso…) se ve un poco más grande.</item>
+    </string-array>
+
     <string-array name="changelog_1_8_0">
         <item>Los interruptores de pantalla y vibración pasan a las esquinas superiores del temporizador, solo con su icono.</item>
         <item>Pausar, Reiniciar y Saltar bajan, más cerca del pulgar, y el tomate queda centrado entre ambos.</item>

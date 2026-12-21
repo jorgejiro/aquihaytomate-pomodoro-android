@@ -16,6 +16,12 @@ reutilizar ni bajando la versión.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.1] — 2026-12-21 (versionCode 14)
+
+- En un plegable abierto y en horizontal (Galaxy Fold 7), Pausar, Reiniciar y Saltar quedan a la
+  altura del tomate en vez de pegados abajo, con la fase algo más separada de ellos.
+- La etiqueta de fase (`ENFOQUE`, `DESCANSO`…) pasa de 13 a 15 sp en todas partes.
+
 ## [1.8.0] — 2026-12-21 (versionCode 13)
 
 **Enviada a Google Play el 2026-12-21**, con las capturas nuevas de la ficha; a F-Droid, con el tag
