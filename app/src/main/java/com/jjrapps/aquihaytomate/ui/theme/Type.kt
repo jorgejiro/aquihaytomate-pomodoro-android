@@ -71,8 +71,8 @@ val DisplayStat = TextStyle(
 val PhaseLabelStyle = TextStyle(
     fontFamily = InterFontFamily,
     fontWeight = FontWeight.SemiBold,
-    fontSize = 13.sp,
-    letterSpacing = 3.2.sp,
+    fontSize = 15.sp,
+    letterSpacing = 3.6.sp,
 )
 
 /** Secondary controls: RESET, the onboarding pager button. */

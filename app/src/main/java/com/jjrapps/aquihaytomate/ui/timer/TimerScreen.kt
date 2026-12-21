@@ -115,6 +115,9 @@ private val LANDSCAPE_COLUMN_GAP = 24.dp
 /** Between the phase label and the actions under it, in landscape. */
 private val LANDSCAPE_PHASE_TO_CONTROLS = 20.dp
 
+/** The same gap on a tall landscape column (an open foldable), where there is height to spare. */
+private val LANDSCAPE_PHASE_TO_CONTROLS_TALL = 36.dp
+
 /** Air between the blocks of the landscape column when it has to stack. */
 private val LANDSCAPE_MIN_GAP = 10.dp
 
@@ -282,7 +285,10 @@ private fun TimerBlockLandscape(
                 )
             }
 
-            LandscapeColumn(modifier = Modifier.weight(1f).widthIn(max = CONTROL_WIDTH).fillMaxHeight()) {
+            LandscapeColumn(
+                tomatoDiameter = diameter,
+                modifier = Modifier.weight(1f).widthIn(max = CONTROL_WIDTH).fillMaxHeight(),
+            ) {
                 PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
                 TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
                 StatusLine(state = state, accent = colors.bright)
@@ -304,7 +310,9 @@ private fun TimerBlockLandscape(
  * The right half of landscape, laid out against the height of the screen rather than as a stack:
  *
  * - the status line **pinned to the bottom**, with the same air under it as in portrait;
- * - the actions (`PAUSAR` / `REINICIAR` / `SALTAR`) **just above it**, as low as in portrait;
+ * - the actions (`PAUSAR` / `REINICIAR` / `SALTAR`) **just above it**, as low as in portrait — but never
+ *   lower than the bottom of the tomato, so on a tall column (an open foldable) they line up with the
+ *   tomato instead of sinking to the bottom edge;
  * - the phase label just above the actions.
  *
  * Takes exactly three children in that order: phase, actions, status. When the height is too short for
@@ -313,6 +321,7 @@ private fun TimerBlockLandscape(
  */
 @Composable
 private fun LandscapeColumn(
+    tomatoDiameter: Dp,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -326,8 +335,14 @@ private fun LandscapeColumn(
         val togglesBottom = (TOGGLES_TOP_MARGIN + TIMER_TOGGLE_TOUCH_SIZE).roundToPx()
 
         val statusTop = height - STATUS_BOTTOM_MARGIN.roundToPx() - status.height
-        val controlsTop = statusTop - CONTROLS_TO_STATUS.roundToPx() - controls.height
-        val phaseTop = controlsTop - phaseGap - phase.height
+        // The tomato is centred vertically in the same height, so this is where its bottom edge sits.
+        val tomatoBottom = (height + tomatoDiameter.roundToPx()) / 2
+        val lowestControlsBottom = statusTop - CONTROLS_TO_STATUS.roundToPx()
+        val tall = tomatoBottom < lowestControlsBottom
+        val controlsBottom = if (tall) tomatoBottom else lowestControlsBottom
+        val controlsTop = controlsBottom - controls.height
+        val liftedPhaseGap = if (tall) LANDSCAPE_PHASE_TO_CONTROLS_TALL.roundToPx() else phaseGap
+        val phaseTop = controlsTop - liftedPhaseGap - phase.height
         val fits = phaseTop >= togglesBottom
 
         val tops = if (fits) {
