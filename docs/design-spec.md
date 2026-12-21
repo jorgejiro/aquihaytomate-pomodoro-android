@@ -197,7 +197,9 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 ┌──────────────────────────────────────┐  status bar transparente
 │  TEMPORIZADOR  ESTADÍSTICAS  AJUSTES │  48 dp
 │  ────────────                        │
-│                                      │  24 dp
+│                                      │  8 dp
+│ (☀)                            (📳) │  interruptores en las esquinas: círculo de 36 dp, zona táctil de 48 dp
+│                                      │  ← aire elástico, peso 1 (mínimo 10 dp)
 │           ╭──────────────╮           │
 │         ╭──────────────────╮         │
 │        │░░░░░░░░░░░░░░░░░░░ │        │  268 dp Ø · hueco TomateGhost
@@ -207,14 +209,11 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 │           ╰──────────────╯           │  ← el círculo entero es área táctil
 │                                      │  28 dp
 │              E N F O Q U E           │  phaseLabel · TomateBright
-│                                      │  ← aire elástico, peso 0,675 (mínimo 10 dp)
+│                                      │  ← el mismo aire, peso 1 → tomate y etiqueta centrados
 │    (          ❚❚ Pausar          )   │  fondo hueso, texto negro · mínimo 56 dp
 │                                      │  10 dp
 │    ( ↺ Reiniciar )   ( ▸│ Saltar )   │  fondo oscuro y borde · mínimo 48 dp
-│                                      │  16 dp
-│            (☀)       (📳)            │  interruptores: círculo de 36 dp, gap 28 dp
-│          PANTALLA  VIBRACIÓN         │  sectionLabel debajo, a 6 dp
-│                                      │  ← el mismo aire, peso 0,675 → el grupo va centrado
+│                                      │  24 dp
 │  SIGUIENTE: DESCANSO · 5 MIN  ●○○○ 1/4│  línea de estado · alto reservado 36 dp
 └──────────────────────────────────────┘  24 dp de aire inferior
 ```
@@ -228,18 +227,17 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 | Línea de superficie | 1,5 dp en `SurfaceHighlight`, alpha 0,9 |
 | Tomate → etiqueta de fase | 28 dp |
 | Etiqueta → control primario | **elástico**: la mitad del aire sobrante, con un mínimo de 10 dp. En horizontal, 20 dp fijos |
+| Controles → línea de estado | 24 dp fijos: los botones van abajo, cerca del pulgar |
 | Control primario | Botón redondeado de hasta 320 dp de ancho y 56 dp de alto mínimo. Fondo `TextPrimary`, texto e icono de 24 dp en `BackgroundVoid`. Etiqueta en su forma natural. |
 | Controles secundarios | Reiniciar y Saltar: botones redondeados con fondo `SurfacePressed`, borde de 1 dp en `TextMuted`, texto e icono de 20 dp en `TextPrimary`. Fila reservada de 48 dp como mínimo; 10 dp entre botones y entre filas. |
 | Línea de estado | «Siguiente» (`sectionLabel` `TextMuted`, hasta dos líneas) a la izquierda y los puntos de ciclo a la derecha, en una sola fila de hasta 320 dp con 36 dp de alto reservado y 24 dp de aire inferior. Son lecturas, no acciones, y por eso van juntas y separadas de los botones |
 | Puntos de ciclo | 7 dp Ø, gap 10 dp. Completado: relleno `phase.bright`. Actual: anillo de 1,5 dp `phase.bright` + relleno al 25 %. Pendiente: anillo de 1 dp `TextGhost` |
 | `2/4` | `numberSmall` `TextMuted`, 12 dp a la derecha del último punto |
-| Interruptores (Pantalla, Vibración) | `TimerToggleButton`: un círculo de 36 dp con icono de 17 dp y el nombre debajo en `sectionLabel`, como los ajustes rápidos del sistema. Pesan menos que Reiniciar y Saltar, pero el círculo los hace leer como botón. Van en pareja centrada, 28 dp entre ellos y 16 dp bajo los secundarios. Apagado: anillo de 1 dp `TextMuted`, icono `TextSecondary`, nombre `TextMuted`. Encendido: disco relleno `phase.bright`, icono `BackgroundVoid`, nombre `phase.bright`. El estado lo dice el relleno, no solo el color. Toda la columna es zona táctil (mínimo 64 dp de ancho) y TalkBack los anuncia como interruptores. Sustituyen al antiguo `○ PANTALLA`, que no se leía como botón. Ver `docs/decisions/017-*` y `018-*` |
+| Interruptores (Pantalla, Vibración) | `TimerToggleButton`: un círculo de 36 dp con icono de 17 dp, **sin nombre visible**, centrado en una zona táctil de 48 dp. Van en las **esquinas superiores**, 8 dp bajo las pestañas: pantalla a la izquierda, vibración a la derecha. Cambian cómo se comporta la app, no el pomodoro, así que se apartan de las acciones. Apagado: anillo de 1 dp `TextMuted`, icono `TextSecondary`. Encendido: disco relleno `phase.bright`, icono `BackgroundVoid`. El estado lo dice el relleno, no solo el color. TalkBack los anuncia como interruptores con su descripción. Hasta la 1.7 iban en pareja centrada bajo Reiniciar y Saltar, con el nombre debajo, y pesaban casi tanto como las acciones. Ver `docs/decisions/017-*` y `018-*` |
 
-**El reparto vertical no es un `Arrangement.Center` con espaciados fijos.** El aire libre se divide en tres `Spacer` con peso: **1 encima del tomate** y **0,675 a cada lado del grupo de controles**, con los puntos de ciclo pegados al borde inferior a 32 dp. Tres razones:
+**El reparto vertical no es un `Arrangement.Center` con espaciados fijos.** Los interruptores van arriba, en las esquinas, y las acciones van abajo, 24 dp sobre la línea de estado. El aire libre se reparte en **dos `Spacer` de peso 1, encima y debajo del tomate y su etiqueta de fase**, así que ese bloque queda centrado en el hueco entre los interruptores y los botones. Cada lado tiene un mínimo de 10 dp para las pantallas donde no sobra nada.
 
-1. Con todo centrado en bloque, el tomate, la etiqueta, los dos controles y los puntos formaban una sola masa apelotonada en el centro con dos franjas negras enormes arriba y abajo. Los puntos de ciclo son un indicador de estado, no parte del grupo de controles, y su sitio es abajo.
-2. Los dos pesos de abajo suman 1,35, que es el peso único que había antes bajo los controles, así que **el tomate queda exactamente donde estaba** y sigue ligeramente por encima del centro óptico, que es donde el ojo lo espera.
-3. **Repartirlo a los dos lados del grupo de controles es lo que los centra.** Hasta la 1.3 los controles colgaban de la etiqueta de fase con 20 dp fijos y todo el sobrante se acumulaba debajo: en un móvil alto el grupo salía pegado al tomate con un agujero negro bajo él. El mínimo de 10 dp por lado —la mitad de esos 20 dp— es lo que mantiene el espaciado de antes en pantallas donde no sobra nada.
+Hasta la 1.7 el grupo de acciones y los dos interruptores flotaban en mitad del hueco entre la etiqueta y la línea de estado. Bajar los botones los acerca al pulgar, y sacar los interruptores a las esquinas deja la columna central para el pomodoro.
 
 **El hueco de los controles secundarios se reserva esté o no visible.** Si no, `REINICIAR` empujaba el tomate 48 dp arriba y abajo cada vez que se pausaba o se reiniciaba. Lo mismo con la línea de «a continuación», que no existe en `RINGING`.
 
@@ -259,7 +257,8 @@ Funciona de 560 a 900 dp de alto sin recortes: a 560 dp los pesos se comprimen a
 **En horizontal el bloque se parte en dos columnas.** Un móvil de lado deja unos 370 dp de alto y la columna vertical no cabe en ellos: hasta la 1.1.0, `SALTAR` y los puntos de ciclo quedaban **por debajo del borde inferior de la pantalla**, sin scroll ni forma de alcanzarlos. Cuando `maxWidth > maxHeight`, lo que también incluye un Galaxy Fold abierto, cuya zona bajo las pestañas es apenas más ancha que alta:
 
 - El tomate va solo en la mitad izquierda, centrado, y su diámetro se calcula sobre el alto disponible —`0,84 × maxHeight`, entre 140 dp y los 268 dp de vertical— en vez de ser un número fijo. Girar el móvil no lo hace más grande que en vertical.
-- La mitad derecha (`LandscapeColumn`, un `Layout` propio) reparte el alto de la pantalla: las acciones (`PAUSAR` / `REINICIAR` / `SALTAR`) **centradas en el alto**, a la altura del tomate, con la etiqueta de fase 20 dp encima; la línea de estado **pegada abajo**, con los mismos 24 dp de aire que en vertical; y los dos interruptores **a medio camino** entre ambas. Si no cabe así —un móvil tumbado, ~370 dp— apila los cuatro bloques centrados con huecos de 10 dp. Hasta la 1.6 se apilaban siempre, y en el Fold abierto los controles salían apiñados en mitad de mucho alto vacío.
+- La mitad derecha (`LandscapeColumn`, un `Layout` propio) reparte el alto de la pantalla como en vertical: la línea de estado **pegada abajo**, con los mismos 24 dp de aire; las acciones (`PAUSAR` / `REINICIAR` / `SALTAR`) **24 dp encima**; y la etiqueta de fase 20 dp sobre ellas. Si la etiqueta chocara con los interruptores, apila los tres bloques centrados con huecos de 10 dp.
+- Los dos interruptores van **en las esquinas superiores de la pantalla**, como en vertical, dibujados encima de las dos columnas. El tomate es un círculo centrado en su mitad, así que la esquina superior izquierda de esa mitad siempre queda libre.
 
 El `@Preview` `TimerScreenLandscapePreview` (900 × 370 dp) existe para que la regresión no vuelva a pasar desapercibida.
 

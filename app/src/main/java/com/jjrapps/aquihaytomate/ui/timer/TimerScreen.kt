@@ -52,6 +52,7 @@ import com.jjrapps.aquihaytomate.domain.usecase.TimerMath
 import com.jjrapps.aquihaytomate.ui.common.CycleDots
 import com.jjrapps.aquihaytomate.ui.common.LiquidCountdown
 import com.jjrapps.aquihaytomate.ui.common.PhaseLabel
+import com.jjrapps.aquihaytomate.ui.common.TIMER_TOGGLE_TOUCH_SIZE
 import com.jjrapps.aquihaytomate.ui.common.TimerToggleButton
 import com.jjrapps.aquihaytomate.ui.common.phaseLabelRes
 import com.jjrapps.aquihaytomate.ui.common.phaseNameRes
@@ -73,17 +74,20 @@ private val TOMATO_TO_PHASE = 28.dp
 private val PRIMARY_HEIGHT = 56.dp
 
 /**
- * Minimum air above and below the control cluster in portrait, for when there is no free height to
+ * Minimum air above and below the tomato block in portrait, for when there is no free height to
  * distribute.
  */
-private val CONTROLS_MIN_GAP = 10.dp
+private val TOMATO_MIN_GAP = 10.dp
 private val SCREEN_PADDING = 20.dp
 
 /** Air under the status line at the bottom of the screen. See design-spec §5.1. */
 private val STATUS_BOTTOM_MARGIN = 24.dp
 
-/** Between the actions on the pomodoro and the two switches of the screen under them. */
-private val CONTROLS_TO_TOGGLES = 16.dp
+/** Between the actions on the pomodoro and the status line under them. */
+private val CONTROLS_TO_STATUS = 24.dp
+
+/** Air above the two corner switches, under the tabs. */
+private val TOGGLES_TOP_MARGIN = 8.dp
 
 /** Reserved whether or not the secondary controls are showing, so the tomato does not jump. */
 private val SECONDARY_ROW_HEIGHT = 48.dp
@@ -97,9 +101,6 @@ private val STATUS_LINE_GAP = 16.dp
 private const val NEXT_UP_MAX_LINES = 2
 
 private val BUTTON_GAP = 10.dp
-
-/** Between the two round switches: enough that they read as two, close enough to read as a pair. */
-private val TOGGLE_GAP = 28.dp
 private val CONTROL_WIDTH = 320.dp
 
 /**
@@ -114,18 +115,8 @@ private val LANDSCAPE_COLUMN_GAP = 24.dp
 /** Between the phase label and the actions under it, in landscape. */
 private val LANDSCAPE_PHASE_TO_CONTROLS = 20.dp
 
-/** Minimum air between the blocks of the landscape column, and the whole gap when it has to stack. */
+/** Air between the blocks of the landscape column when it has to stack. */
 private val LANDSCAPE_MIN_GAP = 10.dp
-
-/**
- * How the free vertical space is spent in portrait.
- *
- * [SPACE_ABOVE_WEIGHT] goes above the tomato, and the rest is split **evenly above and below the control
- * cluster** — the actions and the two switches under them — which centres it in the gap between the
- * fruit and the status line at the bottom.
- */
-private const val SPACE_ABOVE_WEIGHT = 1f
-private const val CONTROLS_SLACK_WEIGHT = 0.675f
 
 private const val CONTROL_FADE_MS = 150
 
@@ -212,11 +203,22 @@ private fun TimerBlock(
     val colors = phaseColorsOf(state.slotType)
     val primaryLabel = stringResource(state.primaryControl.labelRes)
 
+    // The switches sit in the top corners and the actions sit low, just above the status line; the free
+    // height is split evenly above and below the tomato and its phase label, which centres them in the
+    // gap between the two.
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.weight(SPACE_ABOVE_WEIGHT))
+        TimerToggles(
+            state = state,
+            accent = colors.bright,
+            actions = actions,
+            modifier = Modifier.padding(top = TOGGLES_TOP_MARGIN),
+        )
+
+        Spacer(Modifier.height(TOMATO_MIN_GAP))
+        Spacer(Modifier.weight(1f))
 
         LiquidCountdown(
             timeText = state.timeText,
@@ -232,19 +234,11 @@ private fun TimerBlock(
         Spacer(Modifier.height(TOMATO_TO_PHASE))
         PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
 
-        // Equal slack on both sides: the cluster floats in the middle of what is left between the fruit
-        // and the status line instead of hanging off the phase label.
-        Spacer(Modifier.weight(CONTROLS_SLACK_WEIGHT))
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(vertical = CONTROLS_MIN_GAP),
-        ) {
-            TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
-            Spacer(Modifier.height(CONTROLS_TO_TOGGLES))
-            TimerToggles(state = state, accent = colors.bright, actions = actions)
-        }
-        Spacer(Modifier.weight(CONTROLS_SLACK_WEIGHT))
+        Spacer(Modifier.height(TOMATO_MIN_GAP))
+        Spacer(Modifier.weight(1f))
 
+        TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
+        Spacer(Modifier.height(CONTROLS_TO_STATUS))
         StatusLine(state = state, accent = colors.bright)
         Spacer(Modifier.height(STATUS_BOTTOM_MARGIN))
     }
@@ -267,46 +261,55 @@ private fun TimerBlockLandscape(
     val colors = phaseColorsOf(state.slotType)
     val primaryLabel = stringResource(state.primaryControl.labelRes)
 
-    Row(
-        modifier = Modifier.fillMaxSize(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LANDSCAPE_COLUMN_GAP),
-    ) {
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.Center,
+    Box(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(LANDSCAPE_COLUMN_GAP),
         ) {
-            LiquidCountdown(
-                timeText = state.timeText,
-                fillFraction = state.fillFraction,
-                colors = colors,
-                contentDescription = tomatoContentDescription(state),
-                onClick = actions.onPrimaryClick,
-                onClickLabel = primaryLabel,
-                modifier = Modifier.size(diameter),
-            )
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center,
+            ) {
+                LiquidCountdown(
+                    timeText = state.timeText,
+                    fillFraction = state.fillFraction,
+                    colors = colors,
+                    contentDescription = tomatoContentDescription(state),
+                    onClick = actions.onPrimaryClick,
+                    onClickLabel = primaryLabel,
+                    modifier = Modifier.size(diameter),
+                )
+            }
+
+            LandscapeColumn(modifier = Modifier.weight(1f).widthIn(max = CONTROL_WIDTH).fillMaxHeight()) {
+                PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
+                TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
+                StatusLine(state = state, accent = colors.bright)
+            }
         }
 
-        LandscapeColumn(modifier = Modifier.weight(1f).widthIn(max = CONTROL_WIDTH).fillMaxHeight()) {
-            PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
-            TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
-            TimerToggles(state = state, accent = colors.bright, actions = actions)
-            StatusLine(state = state, accent = colors.bright)
-        }
+        // Drawn over the two columns, in the corners of the screen, as in portrait. The tomato is a circle
+        // centred in its half, so the top-left corner of that half is always empty.
+        TimerToggles(
+            state = state,
+            accent = colors.bright,
+            actions = actions,
+            modifier = Modifier.padding(top = TOGGLES_TOP_MARGIN),
+        )
     }
 }
 
 /**
  * The right half of landscape, laid out against the height of the screen rather than as a stack:
  *
- * - the actions (`PAUSAR` / `REINICIAR` / `SALTAR`) **centred on the height**, level with the tomato,
- *   with the phase label just above them;
  * - the status line **pinned to the bottom**, with the same air under it as in portrait;
- * - the two switches **halfway** between the actions and the status line.
+ * - the actions (`PAUSAR` / `REINICIAR` / `SALTAR`) **just above it**, as low as in portrait;
+ * - the phase label just above the actions.
  *
- * Takes exactly four children in that order: phase, actions, switches, status. When the height is too
- * short for that — a phone on its side — it falls back to stacking them centred with fixed gaps, which is
- * the only arrangement that fits there.
+ * Takes exactly three children in that order: phase, actions, status. When the height is too short for
+ * that — the phase label would run into the corner switches — it falls back to stacking them centred with
+ * fixed gaps.
  */
 @Composable
 private fun LandscapeColumn(
@@ -315,26 +318,24 @@ private fun LandscapeColumn(
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
-        val (phase, controls, toggles, status) = measurables.map { it.measure(childConstraints) }
+        val (phase, controls, status) = measurables.map { it.measure(childConstraints) }
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val phaseGap = LANDSCAPE_PHASE_TO_CONTROLS.roundToPx()
         val minGap = LANDSCAPE_MIN_GAP.roundToPx()
+        val togglesBottom = (TOGGLES_TOP_MARGIN + TIMER_TOGGLE_TOUCH_SIZE).roundToPx()
 
-        val controlsTop = (height - controls.height) / 2
-        val controlsBottom = controlsTop + controls.height
-        val phaseTop = controlsTop - phaseGap - phase.height
         val statusTop = height - STATUS_BOTTOM_MARGIN.roundToPx() - status.height
-        val freeBelow = statusTop - controlsBottom - toggles.height
-        val fits = phaseTop >= 0 && freeBelow >= 2 * minGap
+        val controlsTop = statusTop - CONTROLS_TO_STATUS.roundToPx() - controls.height
+        val phaseTop = controlsTop - phaseGap - phase.height
+        val fits = phaseTop >= togglesBottom
 
         val tops = if (fits) {
-            listOf(phaseTop, controlsTop, controlsBottom + freeBelow / 2, statusTop)
+            listOf(phaseTop, controlsTop, statusTop)
         } else {
-            val total = phase.height + phaseGap + controls.height + toggles.height + status.height +
-                2 * minGap
+            val total = phase.height + phaseGap + controls.height + minGap + status.height
             var y = ((height - total) / 2).coerceAtLeast(0)
-            listOf(phase, controls, toggles, status).mapIndexed { index, placeable ->
+            listOf(phase, controls, status).mapIndexed { index, placeable ->
                 val top = y
                 y += placeable.height + if (index == 0) phaseGap else minGap
                 top
@@ -342,7 +343,7 @@ private fun LandscapeColumn(
         }
 
         layout(width, height) {
-            listOf(phase, controls, toggles, status).zip(tops).forEach { (placeable, top) ->
+            listOf(phase, controls, status).zip(tops).forEach { (placeable, top) ->
                 placeable.placeRelative((width - placeable.width) / 2, top)
             }
         }
@@ -405,18 +406,21 @@ private fun TimerControls(
 
 /**
  * The two switches of the screen: keep it on, and vibrate instead of ringing. They change how the app
- * behaves, not the pomodoro, so they sit under the actions as small round buttons that weigh less than
- * them, centred as a pair.
+ * behaves, not the pomodoro, so they sit apart from the actions, as icons in the two top corners: the
+ * screen on the left, vibration on the right.
  */
 @Composable
 private fun TimerToggles(
     state: TimerUiState.Success,
     accent: Color,
     actions: TimerActions,
+    modifier: Modifier = Modifier,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(TOGGLE_GAP)) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
         TimerToggleButton(
-            label = stringResource(R.string.screen_always_on_label),
             icon = R.drawable.ic_screen_on,
             checked = state.screenAlwaysOn,
             accent = accent,
@@ -424,7 +428,6 @@ private fun TimerToggles(
             onClick = actions.onScreenAlwaysOnClick,
         )
         TimerToggleButton(
-            label = stringResource(R.string.vibration_only_label),
             icon = R.drawable.ic_vibration,
             checked = state.vibrationOnly,
             accent = accent,
