@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
         // `enableEdgeToEdge()` sin argumentos los decide según el tema **del sistema**, así que en un
         // móvil con el tema claro los pintaba oscuros: sobre nuestro negro desaparecían y el usuario se
         // quedaba sin hora ni batería mientras la app estaba abierta. Solo hay tema oscuro (§1 de
-        // CLAUDE.md), de modo que aquí no hay nada que decidir.
+        // docs/guia-del-proyecto.md), de modo que aquí no hay nada que decidir.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),

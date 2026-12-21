@@ -3,7 +3,7 @@
 Fecha: 2026-07-28 · Emulador: `Medium_Phone` AVD, API 37, imagen con Google Play (sin root).
 
 Lo que se pudo comprobar sin dispositivo físico, y lo que **sigue pendiente**. Este documento no
-sustituye la checklist de §10 de `CLAUDE.md`: la cierra en parte y deja el resto anotado con el motivo.
+sustituye la checklist de §10 de `docs/guia-del-proyecto.md`: la cierra en parte y deja el resto anotado con el motivo.
 
 ---
 

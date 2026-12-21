@@ -5,14 +5,14 @@ Estado: aceptada
 
 ## Contexto
 
-Al implementar el núcleo del temporizador (F1–F3) aparecieron dos preguntas que §6 de `CLAUDE.md`
+Al implementar el núcleo del temporizador (F1–F3) aparecieron dos preguntas que §6 de `docs/guia-del-proyecto.md`
 no resolvía, y una de ellas destapó un error en el algoritmo que ese documento describía.
 
 **1. ¿Cómo se mide el tiempo realmente enfocado, excluyendo las pausas?** La columna
 `actual_focus_ms` de `focus_session` es la base de «minutos enfocados», así que tiene que ser
 exacta y tiene que sobrevivir a que el proceso muera a mitad de un pomodoro pausado.
 
-**2. ¿Cómo se distingue un reinicio del dispositivo de un cambio manual de la hora?** `CLAUDE.md`
+**2. ¿Cómo se distingue un reinicio del dispositivo de un cambio manual de la hora?** `docs/guia-del-proyecto.md`
 §6 y el ADR 002 decían: guardar `bootEpochMs = epoch - elapsedRealtime` y, cuando la diferencia
 recalculada se salga de la tolerancia, «caer al epoch», porque eso «indica reinicio o cambio manual
 de la hora».
@@ -89,7 +89,7 @@ ocho bytes y es el dato que uno quiere en un log cuando algo raro pasa en un dis
   salto, y el `reconcile()` al abrir la app cierra el slot igualmente. Es un compromiso mucho mejor
   que el que teníamos.
 
-- **`CLAUDE.md` §6 y el ADR 002 quedan desactualizados en este punto.** El párrafo del «doble
+- **`docs/guia-del-proyecto.md` §6 y el ADR 002 quedan desactualizados en este punto.** El párrafo del «doble
   deadline» describe la detección vieja. Hay que corregirlo cuando se toque el documento; este ADR
   es la referencia válida mientras tanto.
 

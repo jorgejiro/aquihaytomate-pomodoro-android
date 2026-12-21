@@ -585,7 +585,7 @@ Con `reduced = true`:
 
 ### 7.1 Placa
 
-**Por defecto no hay placa: el widget va transparente y solo se ve el tomate.** El fondo sólido fue el valor por defecto hasta la 1.1.0 y parecía correcto por una razón que no vale para nadie más: el escritorio del autor tiene un fondo de pantalla negro, así que la placa era invisible. Sobre cualquier fondo más claro el widget se lee como una tarjeta negra con un tomate dentro, que es exactamente lo que descarta el «cero tarjetas, cero botones con relleno» del §1 de `CLAUDE.md`. El tomate es un círculo relleno y **opaco**, de modo que se recorta solo sobre lo que haya debajo sin necesidad de fondo.
+**Por defecto no hay placa: el widget va transparente y solo se ve el tomate.** El fondo sólido fue el valor por defecto hasta la 1.1.0 y parecía correcto por una razón que no vale para nadie más: el escritorio del autor tiene un fondo de pantalla negro, así que la placa era invisible. Sobre cualquier fondo más claro el widget se lee como una tarjeta negra con un tomate dentro, que es exactamente lo que descarta el «cero tarjetas, cero botones con relleno» del §1 de `docs/guia-del-proyecto.md`. El tomate es un círculo relleno y **opaco**, de modo que se recorta solo sobre lo que haya debajo sin necesidad de fondo.
 
 La variante sólida sigue en Ajustes → Widget para quien la quiera: relleno negro opaco con `@android:dimen/system_app_widget_background_radius` —el radio lo decide el sistema, así encaja con el resto del escritorio— y **sin trazo**. Hubo un filete de 1 dp al 14 % de blanco para que la placa negra no se perdiera sobre un wallpaper oscuro; lo que hacía en realidad era rodear el widget de un contorno gris que se lee como suciedad.
 
@@ -593,7 +593,7 @@ La variante sólida sigue en Ajustes → Widget para quien la quiera: relleno ne
 
 Tomate en miniatura de 34 dp con el nivel de líquido como progreso, la cifra encima en `widgetTime` (Space Grotesk Bold 15 sp) y **el glifo de la acción que hará el toque**.
 
-> **Pregunta abierta (§13 de CLAUDE.md):** a 40 dp, `24:58` en 15 sp no cabe con holgura. Propuesta a validar en dispositivo: mostrar solo los minutos (`24`) mientras quedan ≥ 1 min, y los segundos en `phase.bright` durante el último minuto.
+> **Pregunta abierta (§13 de docs/guia-del-proyecto.md):** a 40 dp, `24:58` en 15 sp no cabe con holgura. Propuesta a validar en dispositivo: mostrar solo los minutos (`24`) mientras quedan ≥ 1 min, y los segundos en `phase.bright` durante el último minuto.
 
 El descuento lo pinta un `Chronometer` de `RemoteViews` con `setChronometerCountDown(true)`, que tickea en el proceso del launcher **sin despertar la app**.
 

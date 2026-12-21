@@ -50,7 +50,7 @@ class TimerMathTest {
         )
     }
 
-    // The rule from CLAUDE.md §6: changing the system clock must not make the pomodoro jump.
+    // The rule from docs/guia-del-proyecto.md §6: changing the system clock must not make the pomodoro jump.
     @Test
     fun `moving the wall clock forward one hour does not change the remaining time`() {
         val state = running()

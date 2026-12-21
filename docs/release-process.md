@@ -29,7 +29,7 @@ con-claves 'fastlane validar'   # credenciales de Play válidas para com.jjrapps
 
 ## 1. Subir la versión (rama `chore/version-X.Y.Z`)
 
-**Los cinco sitios de CLAUDE.md §2.7**, en el mismo commit:
+**Los cinco sitios de docs/guia-del-proyecto.md §2.7**, en el mismo commit:
 
 1. `app/build.gradle.kts`: `versionCode` **+1** (siempre, aunque solo cambie el patch) y `versionName`.
 2. `CHANGELOG.md`: sección `## [X.Y.Z] — AAAA-MM-DD (versionCode N)`.

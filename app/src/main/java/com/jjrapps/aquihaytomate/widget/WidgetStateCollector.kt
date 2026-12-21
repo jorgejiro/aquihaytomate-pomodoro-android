@@ -20,7 +20,7 @@ import timber.log.Timber
  *
  * `distinctUntilChangedBy` on the three fields that change what the widget looks like, plus a debounce, so
  * a burst of writes during a transition collapses into one update. **Never once a second** — that is what
- * the `Chronometer` is for. See CLAUDE.md §6.
+ * the `Chronometer` is for. See docs/guia-del-proyecto.md §6.
  */
 @Singleton
 class WidgetStateCollector @Inject constructor(

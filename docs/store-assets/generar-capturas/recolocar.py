@@ -8,7 +8,7 @@ Deja el widget en un sitio presentable del escritorio y vuelve a capturar la esc
 
 La posición en la que cae al arrastrarlo depende del launcher y de la rejilla, y en una tablet quedaba
 pegado al borde superior. La captura del widget es la que más importa de todo el juego —«el widget es el
-producto», §1 de CLAUDE.md—, así que merece quedar centrada.
+producto», §1 de docs/guia-del-proyecto.md—, así que merece quedar centrada.
 """
 import os
 import sys

@@ -11,7 +11,7 @@
 
     <!--
       Never declare USE_EXACT_ALARM (Play reserves it for alarm clocks and calendars) nor
-      USE_FULL_SCREEN_INTENT. See CLAUDE.md §3.
+      USE_FULL_SCREEN_INTENT. See docs/guia-del-proyecto.md §3.
       The widget provider is added in phase F8.
     -->
 

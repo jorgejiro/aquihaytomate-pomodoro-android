@@ -58,7 +58,7 @@ class TapGate @Inject constructor(
     companion object {
         /**
          * An estimate, to be calibrated on a real device during F8. If it produces false positives or
-         * misses, this is the first number to touch. See §13 of CLAUDE.md.
+         * misses, this is the first number to touch. See §13 of docs/guia-del-proyecto.md.
          */
         const val DOUBLE_TAP_WINDOW_MS = 400L
 

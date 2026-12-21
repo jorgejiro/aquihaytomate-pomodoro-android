@@ -86,7 +86,7 @@ porque las restricciones son distintas.
 
 ## Consecuencias
 
-- **Se rompe la regla de «no usar XML para UI» de `CLAUDE.md`**, y está aceptado explícitamente: la
+- **Se rompe la regla de «no usar XML para UI» de `AGENTS.md`**, y está aceptado explícitamente: la
   regla se aplica a la UI de la app, y el layout del widget es la excepción documentada (junto con
   el splash).
 

@@ -623,7 +623,7 @@ private fun notificationSettingsIntent(context: Context): Intent =
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
         .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
 
-/** ACTION_REQUEST_SCHEDULE_EXACT_ALARM, never USE_EXACT_ALARM in the manifest. See CLAUDE.md §3. */
+/** ACTION_REQUEST_SCHEDULE_EXACT_ALARM, never USE_EXACT_ALARM in the manifest. See docs/guia-del-proyecto.md §3. */
 private fun exactAlarmSettingsIntent(context: Context): Intent =
     Intent(
         Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,

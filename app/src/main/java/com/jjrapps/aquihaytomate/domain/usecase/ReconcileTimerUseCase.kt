@@ -18,7 +18,7 @@ import javax.inject.Inject
  *
  * **It never simulates more than one expired slot**, even with auto-start on. If the phone spent eight
  * hours off, the slot that expired is recorded, the timer stops there, and that is that — the rule that
- * stops opening the app in the morning from inserting sixteen pomodoros nobody worked. See CLAUDE.md §6
+ * stops opening the app in the morning from inserting sixteen pomodoros nobody worked. See docs/guia-del-proyecto.md §6
  * and docs/decisions/002-motor-del-temporizador-hibrido.md.
  */
 class ReconcileTimerUseCase @Inject constructor(

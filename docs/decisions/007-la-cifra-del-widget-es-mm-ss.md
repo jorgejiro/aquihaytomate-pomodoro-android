@@ -3,7 +3,7 @@
 Fecha: 2026-07-27
 Estado: aceptada
 
-Resuelve la **pregunta abierta 1** de §13 de `CLAUDE.md`.
+Resuelve la **pregunta abierta 1** de §13 de `docs/guia-del-proyecto.md`.
 
 ## Contexto
 
@@ -73,5 +73,5 @@ que hay que tocar si se ve apretado.
 - Hay dos vistas de texto en el layout donde una habría bastado si el `Chronometer` fuese congelable. El
   coste es un `View` extra en el árbol de `RemoteViews`, inapreciable.
 
-- El párrafo de la pregunta abierta 1 en §13 de `CLAUDE.md` y la nota de §7.2 del design-spec quedan
+- El párrafo de la pregunta abierta 1 en §13 de `docs/guia-del-proyecto.md` y la nota de §7.2 del design-spec quedan
   resueltos por este ADR; ambos apuntan aquí.

@@ -356,7 +356,7 @@ Primera tanda de correcciones salidas de usar la app en un dispositivo real.
 ## [0.9.0] — 2026-07-28 (versionCode 1)
 
 Primera versión, publicada como **0.9.0** para pruebas: la funcionalidad de la 1.0 está completa,
-pero la checklist de resiliencia en dispositivo real (`CLAUDE.md` §10) todavía no está pasada. Las
+pero la checklist de resiliencia en dispositivo real (`docs/guia-del-proyecto.md` §10) todavía no está pasada. Las
 correcciones que salgan de esas pruebas van en 0.9.1, 0.9.2…; la **1.0.0** se reserva para cuando la
 checklist esté cerrada.
 

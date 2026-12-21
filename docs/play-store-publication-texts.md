@@ -55,7 +55,7 @@
 
 ### Antes de cada publicación
 
-5. Pasar la **checklist de resiliencia** de `CLAUDE.md` §10 en Android 12, 14 y 16.
+5. Pasar la **checklist de resiliencia** de `docs/guia-del-proyecto.md` §10 en Android 12, 14 y 16.
 6. Pasar la **checklist del widget** en Nova Launcher, Pixel Launcher y One UI.
 7. Probar manualmente los ocho escenarios: onboarding · permiso de notificaciones · permiso de
    alarmas exactas denegado · ciclo completo de 4 pomodoros · acciones de la notificación · widget

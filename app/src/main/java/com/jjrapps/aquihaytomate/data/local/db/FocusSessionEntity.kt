@@ -15,7 +15,7 @@ import java.time.LocalDate
  * **The `UNIQUE(session_id, slot_index)` index is architecture, not an optimisation.** It is what
  * makes the race between the foreground service and the backup alarm harmless: both paths insert
  * with `OnConflictStrategy.IGNORE` and whichever arrives second gets `-1L` back. No in-memory flags,
- * no locks. Do not remove it. See CLAUDE.md §5.
+ * no locks. Do not remove it. See docs/guia-del-proyecto.md §5.
  */
 @Entity(
     tableName = "focus_session",

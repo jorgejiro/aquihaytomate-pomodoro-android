@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
  *    won. Either way the end of a pomodoro was silent. Once the compare-and-set is attempted, the
  *    answer, the alert and the notification are owed to the user and cannot be dropped halfway.
  *
- * See CLAUDE.md §6 and docs/decisions/002-motor-del-temporizador-hibrido.md.
+ * See docs/guia-del-proyecto.md §6 and docs/decisions/002-motor-del-temporizador-hibrido.md.
  */
 class CompleteSlotUseCase @Inject constructor(
     private val timerStateRepository: TimerStateRepository,

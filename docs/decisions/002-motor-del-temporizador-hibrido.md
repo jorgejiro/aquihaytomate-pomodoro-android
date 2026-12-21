@@ -133,5 +133,5 @@ Detalles que hacen que funcione:
   índice único y con que `CompleteSlotUseCase` sea el **único** punto de cierre de slot, idempotente
   por construcción.
 
-- La checklist de resiliencia (§10 de `CLAUDE.md`) es obligatoria en Android 12, 14 y 16 cada vez
+- La checklist de resiliencia (§10 de `docs/guia-del-proyecto.md`) es obligatoria en Android 12, 14 y 16 cada vez
   que se toca esta zona. No es opcional.
