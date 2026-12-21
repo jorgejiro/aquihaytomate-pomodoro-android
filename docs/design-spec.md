@@ -211,11 +211,12 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 │    (          ❚❚ Pausar          )   │  fondo hueso, texto negro · mínimo 56 dp
 │                                      │  10 dp
 │    ( ↺ Reiniciar )   ( ▸│ Saltar )   │  fondo oscuro y borde · mínimo 48 dp
-│                                      │  ← el mismo aire, peso 0,675 → el grupo va centrado
-│      SIGUIENTE: DESCANSO · 5 MIN     │  sectionLabel · TextMuted · hueco de 20 dp
 │                                      │  16 dp
-│  ● ● ○ ○  2/4           ○ PANTALLA   │  puntos 7 dp, gap 10 dp · botón de pantalla
-└──────────────────────────────────────┘  fila de 48 dp + 16 dp de aire inferior
+│            (☀)       (📳)            │  interruptores: círculo de 36 dp, gap 28 dp
+│          PANTALLA  VIBRACIÓN         │  sectionLabel debajo, a 6 dp
+│                                      │  ← el mismo aire, peso 0,675 → el grupo va centrado
+│  SIGUIENTE: DESCANSO · 5 MIN  ●○○○ 1/4│  línea de estado · alto reservado 36 dp
+└──────────────────────────────────────┘  24 dp de aire inferior
 ```
 
 | Elemento | Valor |
@@ -229,10 +230,10 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 | Etiqueta → control primario | **elástico**: la mitad del aire sobrante, con un mínimo de 10 dp. En horizontal, 20 dp fijos |
 | Control primario | Botón redondeado de hasta 320 dp de ancho y 56 dp de alto mínimo. Fondo `TextPrimary`, texto e icono de 24 dp en `BackgroundVoid`. Etiqueta en su forma natural. |
 | Controles secundarios | Reiniciar y Saltar: botones redondeados con fondo `SurfacePressed`, borde de 1 dp en `TextMuted`, texto e icono de 20 dp en `TextPrimary`. Fila reservada de 48 dp como mínimo; 10 dp entre botones y entre filas. |
-| «Siguiente» | `sectionLabel` `TextMuted` vía `SectionLabel`, hueco de 20 dp reservado, 16 dp por encima de los puntos |
+| Línea de estado | «Siguiente» (`sectionLabel` `TextMuted`, hasta dos líneas) a la izquierda y los puntos de ciclo a la derecha, en una sola fila de hasta 320 dp con 36 dp de alto reservado y 24 dp de aire inferior. Son lecturas, no acciones, y por eso van juntas y separadas de los botones |
 | Puntos de ciclo | 7 dp Ø, gap 10 dp. Completado: relleno `phase.bright`. Actual: anillo de 1,5 dp `phase.bright` + relleno al 25 %. Pendiente: anillo de 1 dp `TextGhost` |
 | `2/4` | `numberSmall` `TextMuted`, 12 dp a la derecha del último punto |
-| Pantalla siempre encendida | `ScreenAlwaysOnToggle`, a la derecha de la fila de los puntos (`SpaceBetween`), alto táctil 48 dp, `sectionLabel`. Apagado: anillo de 1 dp y `PANTALLA` en `TextMuted`. Encendido: punto relleno y `PANTALLA ENCENDIDA` en `phase.bright`. Como la fila mide 48 dp, el aire inferior baja de 32 a 16 dp para que los puntos sigan en la misma línea. En horizontal va debajo de los puntos, centrado. Ver `docs/decisions/017-*` |
+| Interruptores (Pantalla, Vibración) | `TimerToggleButton`: un círculo de 36 dp con icono de 17 dp y el nombre debajo en `sectionLabel`, como los ajustes rápidos del sistema. Pesan menos que Reiniciar y Saltar, pero el círculo los hace leer como botón. Van en pareja centrada, 28 dp entre ellos y 16 dp bajo los secundarios. Apagado: anillo de 1 dp `TextMuted`, icono `TextSecondary`, nombre `TextMuted`. Encendido: disco relleno `phase.bright`, icono `BackgroundVoid`, nombre `phase.bright`. El estado lo dice el relleno, no solo el color. Toda la columna es zona táctil (mínimo 64 dp de ancho) y TalkBack los anuncia como interruptores. Sustituyen al antiguo `○ PANTALLA`, que no se leía como botón. Ver `docs/decisions/017-*` y `018-*` |
 
 **El reparto vertical no es un `Arrangement.Center` con espaciados fijos.** El aire libre se divide en tres `Spacer` con peso: **1 encima del tomate** y **0,675 a cada lado del grupo de controles**, con los puntos de ciclo pegados al borde inferior a 32 dp. Tres razones:
 
@@ -255,11 +256,10 @@ Medidas de referencia: pantalla de 360 dp de ancho, área de contenido de **320 
 
 Funciona de 560 a 900 dp de alto sin recortes: a 560 dp los pesos se comprimen a cero y quedan los espaciados fijos con el tomate de 224 dp.
 
-**En horizontal el bloque se parte en dos columnas.** Un móvil de lado deja unos 370 dp de alto y la columna vertical no cabe en ellos: hasta la 1.1.0, `SALTAR` y los puntos de ciclo quedaban **por debajo del borde inferior de la pantalla**, sin scroll ni forma de alcanzarlos. Cuando `maxWidth > maxHeight`:
+**En horizontal el bloque se parte en dos columnas.** Un móvil de lado deja unos 370 dp de alto y la columna vertical no cabe en ellos: hasta la 1.1.0, `SALTAR` y los puntos de ciclo quedaban **por debajo del borde inferior de la pantalla**, sin scroll ni forma de alcanzarlos. Cuando `maxWidth > maxHeight`, lo que también incluye un Galaxy Fold abierto, cuya zona bajo las pestañas es apenas más ancha que alta:
 
 - El tomate va solo en la mitad izquierda, centrado, y su diámetro se calcula sobre el alto disponible —`0,84 × maxHeight`, entre 140 dp y los 268 dp de vertical— en vez de ser un número fijo. Girar el móvil no lo hace más grande que en vertical.
-- La mitad derecha apila etiqueta de fase, control primario, secundarios, «SIGUIENTE» y puntos de ciclo, centrada verticalmente y con espaciados fijos: no hay alto sobrante que repartir con pesos.
-- Los puntos de ciclo dejan de estar pegados al borde inferior. En horizontal no hay un «abajo de la pantalla» lo bastante lejos para que se lean como un indicador aparte, así que acompañan a los controles.
+- La mitad derecha (`LandscapeColumn`, un `Layout` propio) reparte el alto de la pantalla: las acciones (`PAUSAR` / `REINICIAR` / `SALTAR`) **centradas en el alto**, a la altura del tomate, con la etiqueta de fase 20 dp encima; la línea de estado **pegada abajo**, con los mismos 24 dp de aire que en vertical; y los dos interruptores **a medio camino** entre ambas. Si no cabe así —un móvil tumbado, ~370 dp— apila los cuatro bloques centrados con huecos de 10 dp. Hasta la 1.6 se apilaban siempre, y en el Fold abierto los controles salían apiñados en mitad de mucho alto vacío.
 
 El `@Preview` `TimerScreenLandscapePreview` (900 × 370 dp) existe para que la regresión no vuelva a pasar desapercibida.
 
@@ -390,7 +390,7 @@ Fila estándar: **52 dp** de alto, padding horizontal 16 dp. Etiqueta `rowLabel`
 
 Cinco páginas en `HorizontalPager`, sin barra de pestañas, sin botón «saltar»: qué es · tus duraciones · tu ciclo · cuántas veces suena · widget y permisos.
 
-La tercera —**Tu ciclo**— lleva `pomodorosPerCycle` y el descanso largo como filas de chips (`2 · 3 · 4 · 6` y `10 · 15 · 20 · 30 min`) y los dos auto-inicios como `SettingsToggleRow` dentro de un `SettingsGroup`, con los mismos textos que Ajustes. Son los cuatro ajustes que deciden cómo se comporta la app a lo largo de una mañana, y por eso se preguntan antes del primer pomodoro. Los valores por defecto se ven ya marcados: ciclo de 4, descanso largo de 15 min, **auto-iniciar el descanso activado** y auto-iniciar el pomodoro desactivado.
+La tercera —**Tu ciclo**— lleva `pomodorosPerCycle` y el descanso largo como filas de chips (`2 · 3 · 4 · 6` y `10 · 15 · 20 · 30 min`) y los dos auto-inicios como `SettingsToggleRow` dentro de un `SettingsGroup`, con los mismos textos que Ajustes. Son los cuatro ajustes que deciden cómo se comporta la app a lo largo de una mañana, y por eso se preguntan antes del primer pomodoro. Los valores por defecto se ven ya marcados: ciclo de 4, descanso largo de 15 min, y los dos auto-inicios **desactivados** (el del descanso venía activado hasta la 1.7; las instalaciones anteriores que no lo tocaron lo conservan).
 
 ```
 Página 1 — Qué es          Página 2 — Tus duraciones   Página 5 — Widget y permisos

@@ -99,6 +99,56 @@ class TimerEngineTest {
         assertEquals(listOf(AlertSound.BOWL, AlertSound.DIGITAL), alerts.playedSounds)
     }
 
+    // ─── Modo vibración ─────────────────────────────────────────────────────
+
+    @Test
+    fun `vibration only from settings silences the sound and keeps the vibration`() = runTest {
+        settings.set(TimerSettings(vibrationOnly = true, vibrationSeconds = 8, autoStartBreak = false))
+
+        start()
+        advance(focusMs)
+        assertTrue(complete())
+
+        assertEquals(AlertSound.SILENT, alerts.lastSound)
+        assertEquals(8, alerts.lastVibrationSeconds)
+    }
+
+    @Test
+    fun `vibration only from the timer screen silences the sound too`() = runTest {
+        settings.set(TimerSettings(vibrationOnlySession = true, autoStartBreak = false))
+
+        start()
+        advance(focusMs)
+        assertTrue(complete())
+
+        assertEquals(AlertSound.SILENT, alerts.lastSound)
+        assertEquals(TimerSettings.DEFAULT_VIBRATION_SECONDS, alerts.lastVibrationSeconds)
+    }
+
+    @Test
+    fun `vibration only still vibrates when the vibration setting is off`() = runTest {
+        settings.set(TimerSettings(vibrationOnly = true, vibrationSeconds = 0, autoStartBreak = false))
+
+        start()
+        advance(focusMs)
+        assertTrue(complete())
+
+        assertEquals(AlertSound.SILENT, alerts.lastSound)
+        assertEquals(TimerSettings.DEFAULT_VIBRATION_SECONDS, alerts.lastVibrationSeconds)
+    }
+
+    @Test
+    fun `without vibration only the chosen sound and vibration play as before`() = runTest {
+        settings.set(TimerSettings(vibrationSeconds = 0, autoStartBreak = false))
+
+        start()
+        advance(focusMs)
+        assertTrue(complete())
+
+        assertEquals(AlertSound.DEFAULT_FOCUS, alerts.lastSound)
+        assertEquals(0, alerts.lastVibrationSeconds)
+    }
+
     @Test
     fun `each end of the slot carries its own repeat count`() = runTest {
         settings.set(

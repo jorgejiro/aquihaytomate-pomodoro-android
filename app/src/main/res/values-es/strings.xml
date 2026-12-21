@@ -40,9 +40,11 @@
     <string name="a11y_remaining_seconds_only">%1$s restantes</string>
     <string name="a11y_tomato_progress">%1$s, %2$d%% transcurrido</string>
     <string name="a11y_cycle_position">Pomodoro %1$d de %2$d</string>
-    <string name="screen_always_on_label_off">Pantalla</string>
-    <string name="screen_always_on_label_on">Pantalla encendida</string>
+    <string name="screen_always_on_label">Pantalla</string>
     <string name="a11y_screen_always_on">Mantener la pantalla siempre encendida</string>
+    <string name="vibration_only_label">Vibración</string>
+    <string name="a11y_vibration_only">Solo vibrar, sin sonido, hasta cerrar la app</string>
+    <string name="a11y_vibration_only_from_settings">Solo vibrar, activado en Ajustes</string>
 
     <!-- Statistics -->
     <string name="stats_today">Hoy</string>
@@ -115,6 +117,8 @@
     <string name="action_done">Hecho</string>
     <string name="settings_vibration">Vibración</string>
     <string name="settings_vibration_off">Desactivada</string>
+    <string name="settings_vibration_only">Solo vibración</string>
+    <string name="settings_vibration_only_sublabel">Sin sonido al acabar cada fase, solo vibración</string>
     <string name="settings_widget_background">Fondo</string>
     <string name="settings_liquid_animation">Animación del líquido</string>
     <string name="settings_liquid_animation_sublabel">El nivel sigue bajando de todas formas</string>

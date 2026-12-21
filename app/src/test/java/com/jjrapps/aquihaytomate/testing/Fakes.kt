@@ -158,6 +158,14 @@ class FakeSettingsRepository(initial: TimerSettings = TimerSettings()) : Setting
         flow.value = flow.value.copy(keepScreenOn = mode)
     }
 
+    override suspend fun setVibrationOnly(enabled: Boolean) {
+        flow.value = flow.value.copy(vibrationOnly = enabled)
+    }
+
+    override suspend fun setVibrationOnlySession(enabled: Boolean) {
+        flow.value = flow.value.copy(vibrationOnlySession = enabled)
+    }
+
     private var keepScreenOnRestore: KeepScreenOnMode? = null
 
     override suspend fun toggleKeepScreenOnAlways() {

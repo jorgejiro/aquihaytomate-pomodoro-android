@@ -18,6 +18,7 @@ import com.jjrapps.aquihaytomate.domain.usecase.StartTimerUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.SyncTimerRuntimeUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ToggleScreenAlwaysOnUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ToggleTimerUseCase
+import com.jjrapps.aquihaytomate.domain.usecase.ToggleVibrationOnlyUseCase
 import com.jjrapps.aquihaytomate.testing.FakeAlertPlayer
 import com.jjrapps.aquihaytomate.testing.FakeChargingMonitor
 import com.jjrapps.aquihaytomate.testing.FakeSettingsRepository
@@ -98,6 +99,7 @@ class TimerViewModelTest {
                 elapsed,
             ),
             toggleScreenAlwaysOn = ToggleScreenAlwaysOnUseCase(settings),
+            toggleVibrationOnly = ToggleVibrationOnlyUseCase(settings),
             clock = clock,
             elapsedRealtime = elapsed,
         )
@@ -497,6 +499,51 @@ class TimerViewModelTest {
         vm.uiState.test {
             skipItems(1)
             assertTrue((awaitItem() as TimerUiState.Success).screenAlwaysOn)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /** The vibration button on the Timer screen switches the session mode, not the one in Settings. */
+    @Test
+    fun `the vibration toggle switches vibration only for this session`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.uiState.test {
+            skipItems(1)
+            assertFalse((awaitItem() as TimerUiState.Success).vibrationOnly)
+
+            vm.onVibrationOnlyClick()
+            runCurrent()
+            (expectMostRecentItem() as TimerUiState.Success).let { state ->
+                assertTrue(state.vibrationOnly)
+                assertFalse(state.vibrationOnlyFromSettings)
+            }
+            assertTrue(settings.current().vibrationOnlySession)
+            assertFalse(settings.current().vibrationOnly)
+
+            vm.onVibrationOnlyClick()
+            runCurrent()
+            assertFalse((expectMostRecentItem() as TimerUiState.Success).vibrationOnly)
+            assertFalse(settings.current().vibrationOnlySession)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /** Turned on in Settings it stays on until Settings turns it off: the button cannot override it. */
+    @Test
+    fun `the vibration toggle cannot switch off what settings turned on`() = runTest(dispatcher) {
+        settings.set(TimerSettings(vibrationOnly = true))
+        val vm = viewModel()
+        vm.uiState.test {
+            skipItems(1)
+            (awaitItem() as TimerUiState.Success).let { state ->
+                assertTrue(state.vibrationOnly)
+                assertTrue(state.vibrationOnlyFromSettings)
+            }
+
+            vm.onVibrationOnlyClick()
+            runCurrent()
+            assertTrue(settings.current().vibrationOnly)
+            assertFalse(settings.current().vibrationOnlySession)
             cancelAndIgnoreRemainingEvents()
         }
     }

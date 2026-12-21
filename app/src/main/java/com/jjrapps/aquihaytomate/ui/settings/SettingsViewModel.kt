@@ -144,6 +144,10 @@ class SettingsViewModel @Inject constructor(
         settingsRepository.setAutoStartFocus(enabled)
     }
 
+    fun onVibrationOnlyChanged(enabled: Boolean) = update {
+        settingsRepository.setVibrationOnly(enabled)
+    }
+
     fun onKeepScreenOnSelected(mode: KeepScreenOnMode) = update {
         settingsRepository.setKeepScreenOn(mode)
     }

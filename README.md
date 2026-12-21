@@ -80,7 +80,7 @@ No accounts. No cloud. No ads. No tracking. All your data stays on your phone.
 - Focus, short break, and a long break every N Pomodoros.
 - Every duration configurable: focus (1–180 min), short break (1–60), long break (1–120), and
   Pomodoros per cycle (2–12).
-- Auto-start the break after a Pomodoro (on by default) and, optionally, the next Pomodoro after a break.
+- Optionally auto-start the break after a Pomodoro and the next Pomodoro after a break (both off by default).
 - The cycle belongs to the day: a new day starts a fresh cycle.
 - Start, pause, reset and skip from the screen or the notification.
 

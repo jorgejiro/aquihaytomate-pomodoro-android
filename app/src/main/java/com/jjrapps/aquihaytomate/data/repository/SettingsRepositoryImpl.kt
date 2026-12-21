@@ -49,6 +49,11 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setKeepScreenOn(mode: KeepScreenOnMode) = dataSource.setKeepScreenOn(mode)
 
+    override suspend fun setVibrationOnly(enabled: Boolean) = dataSource.setVibrationOnly(enabled)
+
+    override suspend fun setVibrationOnlySession(enabled: Boolean) =
+        dataSource.setVibrationOnlySession(enabled)
+
     override suspend fun toggleKeepScreenOnAlways() = dataSource.toggleKeepScreenOnAlways()
 
     override suspend fun setDailyGoal(pomodoros: Int) = dataSource.setDailyGoal(pomodoros)

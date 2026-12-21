@@ -11,11 +11,11 @@ import org.junit.Test
 class TimerSettingsTest {
 
     @Test
-    fun `the break starts by itself and the next pomodoro does not`() {
+    fun `neither the break nor the next pomodoro starts by itself`() {
         val defaults = TimerSettings()
 
-        assertTrue(
-            "The break is earned; its clock should be running while you get up",
+        assertFalse(
+            "Since 1.7 a fresh install waits for the user at the end of a pomodoro",
             defaults.autoStartBreak,
         )
         assertFalse(

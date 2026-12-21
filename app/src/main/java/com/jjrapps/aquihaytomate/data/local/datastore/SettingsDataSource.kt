@@ -65,6 +65,11 @@ class SettingsDataSource @Inject constructor(
 
     suspend fun setKeepScreenOn(mode: KeepScreenOnMode) = edit(Keys.KEEP_SCREEN_ON) { mode.id }
 
+    suspend fun setVibrationOnly(enabled: Boolean) = edit(Keys.VIBRATION_ONLY) { enabled }
+
+    suspend fun setVibrationOnlySession(enabled: Boolean) =
+        edit(Keys.VIBRATION_ONLY_SESSION) { enabled }
+
     /** Read, decide and write in a single edit, so two quick taps cannot interleave. */
     suspend fun toggleKeepScreenOnAlways() {
         dataStore.edit { prefs ->
@@ -83,7 +88,18 @@ class SettingsDataSource @Inject constructor(
     suspend fun setLiquidAnimationEnabled(enabled: Boolean) =
         edit(Keys.LIQUID_ANIMATION) { enabled }
 
-    suspend fun setOnboardingDone(done: Boolean) = edit(Keys.ONBOARDING_DONE) { done }
+    /**
+     * Also pins the break switch to what the onboarding showed when it was left untouched, so this install
+     * is never mistaken for one from before 1.7. See [legacyAutoStartBreak].
+     */
+    suspend fun setOnboardingDone(done: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.ONBOARDING_DONE] = done
+            if (done && prefs[Keys.AUTO_START_BREAK] == null && prefs[Keys.RETIRED_AUTO_START_NEXT] == null) {
+                prefs[Keys.AUTO_START_BREAK] = TimerSettings().autoStartBreak
+            }
+        }
+    }
 
     suspend fun setFocusAlertSound(sound: AlertSound) =
         edit(Keys.FOCUS_ALERT_SOUND) { sound.id }
@@ -108,6 +124,14 @@ class SettingsDataSource @Inject constructor(
         dataStore.edit { it[key] = value() }
     }
 
+    /**
+     * The break started by itself by default until 1.7, and the switch is only written when touched. An
+     * install that finished the onboarding before then and never touched it keeps the old behaviour;
+     * since 1.7 finishing the onboarding writes the switch, so only those older installs reach this.
+     */
+    private fun Preferences.legacyAutoStartBreak(): Boolean? =
+        if (this[Keys.ONBOARDING_DONE] == true) LEGACY_AUTO_START_BREAK else null
+
     private fun Preferences.toSettings(): TimerSettings {
         val defaults = TimerSettings()
         return TimerSettings(
@@ -129,6 +153,7 @@ class SettingsDataSource @Inject constructor(
             // cheaper than a migration and it costs one line.
             autoStartBreak = this[Keys.AUTO_START_BREAK]
                 ?: this[Keys.RETIRED_AUTO_START_NEXT]
+                ?: legacyAutoStartBreak()
                 ?: defaults.autoStartBreak,
             autoStartFocus = this[Keys.AUTO_START_FOCUS]
                 ?: this[Keys.RETIRED_AUTO_START_NEXT]
@@ -150,6 +175,8 @@ class SettingsDataSource @Inject constructor(
                 .coerceIn(TimerSettings.ALERT_REPEATS_RANGE),
             vibrationSeconds = (this[Keys.VIBRATION_SECONDS] ?: defaults.vibrationSeconds)
                 .coerceIn(TimerSettings.VIBRATION_SECONDS_RANGE),
+            vibrationOnly = this[Keys.VIBRATION_ONLY] ?: defaults.vibrationOnly,
+            vibrationOnlySession = this[Keys.VIBRATION_ONLY_SESSION] ?: defaults.vibrationOnlySession,
             // El interruptor que fue este ajuste solo se lee cuando estaba encendido, y entonces vale
             // ALWAYS: era literalmente lo que hacía. Apagado no se traduce a NEVER, porque respondía a
             // otra pregunta —«no apagues nunca la pantalla»— y decir que no a esa no es decir que no a
@@ -177,6 +204,10 @@ class SettingsDataSource @Inject constructor(
     ): Int = (this[key] ?: default).coerceIn(TimerSettings.minutesRangeFor(type))
 
     /** Preference keys are a storage contract; renaming one silently resets that setting. */
+    private companion object {
+        const val LEGACY_AUTO_START_BREAK = true
+    }
+
     private object Keys {
         val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
         val SHORT_BREAK_MINUTES = intPreferencesKey("short_break_minutes")
@@ -201,6 +232,8 @@ class SettingsDataSource @Inject constructor(
          */
         val RETIRED_ALERT_SOUND = stringPreferencesKey("alert_sound")
         val VIBRATION_SECONDS = intPreferencesKey("vibration_seconds")
+        val VIBRATION_ONLY = booleanPreferencesKey("vibration_only")
+        val VIBRATION_ONLY_SESSION = booleanPreferencesKey("vibration_only_session")
         val KEEP_SCREEN_ON = stringPreferencesKey("keep_screen_on_mode")
 
         /**

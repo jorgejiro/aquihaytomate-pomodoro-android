@@ -37,6 +37,10 @@ sealed interface TimerUiState {
          * same as [keepScreenOn], which is also true on the charger with the default mode.
          */
         val screenAlwaysOn: Boolean = false,
+        /** Whether the end of a slot vibrates without sound, whichever switch turned it on. */
+        val vibrationOnly: Boolean = false,
+        /** Turned on in Settings: the Timer screen button shows it but cannot turn it off. */
+        val vibrationOnlyFromSettings: Boolean = false,
         /** Null while ringing: there the primary control already names what comes next. */
         val nextSlot: NextSlot? = null,
     ) : TimerUiState {

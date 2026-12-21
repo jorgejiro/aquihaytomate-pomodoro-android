@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jjrapps.aquihaytomate.domain.model.AppLanguage
 import com.jjrapps.aquihaytomate.domain.model.SlotType
+import com.jjrapps.aquihaytomate.domain.usecase.EndVibrationOnlySessionUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ObserveSettingsUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ObserveTimerStateUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.ReconcileTimerUseCase
@@ -36,6 +37,7 @@ class MainViewModel @Inject constructor(
     observeSettings: ObserveSettingsUseCase,
     observeTimerState: ObserveTimerStateUseCase,
     private val reconcileTimer: ReconcileTimerUseCase,
+    private val endVibrationOnlySession: EndVibrationOnlySessionUseCase,
 ) : ViewModel() {
 
     val uiState: StateFlow<MainUiState> =
@@ -56,6 +58,14 @@ class MainViewModel @Inject constructor(
         // Opening the app is one of the moments the engine repairs itself: the process may have been
         // killed, or a slot may have run out while nobody was watching.
         viewModelScope.launch { reconcileTimer() }
+    }
+
+    /**
+     * The app was opened from scratch rather than brought back: whatever vibration-only mode the Timer
+     * screen switched on belonged to the previous session.
+     */
+    fun onColdLaunch() {
+        viewModelScope.launch { endVibrationOnlySession() }
     }
 
     private companion object {

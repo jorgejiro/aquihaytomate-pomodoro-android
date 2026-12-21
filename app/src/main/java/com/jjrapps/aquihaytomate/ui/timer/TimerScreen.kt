@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -49,7 +52,7 @@ import com.jjrapps.aquihaytomate.domain.usecase.TimerMath
 import com.jjrapps.aquihaytomate.ui.common.CycleDots
 import com.jjrapps.aquihaytomate.ui.common.LiquidCountdown
 import com.jjrapps.aquihaytomate.ui.common.PhaseLabel
-import com.jjrapps.aquihaytomate.ui.common.ScreenAlwaysOnToggle
+import com.jjrapps.aquihaytomate.ui.common.TimerToggleButton
 import com.jjrapps.aquihaytomate.ui.common.phaseLabelRes
 import com.jjrapps.aquihaytomate.ui.common.phaseNameRes
 import com.jjrapps.aquihaytomate.ui.theme.AquiHayTomateTheme
@@ -67,31 +70,36 @@ private val TOMATO_DIAMETER_COMPACT = 224.dp
 private val COMPACT_HEIGHT_THRESHOLD = 600.dp
 
 private val TOMATO_TO_PHASE = 28.dp
-private val PHASE_TO_CONTROL = 20.dp
 private val PRIMARY_HEIGHT = 56.dp
 
 /**
  * Minimum air above and below the control cluster in portrait, for when there is no free height to
- * distribute. It is half of [PHASE_TO_CONTROL] on each side, so on a screen with nothing to spare the
- * spacing ends up exactly as it was before the cluster started floating.
+ * distribute.
  */
 private val CONTROLS_MIN_GAP = 10.dp
 private val SCREEN_PADDING = 20.dp
-/**
- * Air under the bottom row. The row is as tall as the 48 dp touch target of the screen toggle, so the
- * margin is smaller than the 32 dp of design-spec §5.1 by half of what that target adds: the dots stay
- * where they were, centred on the same line.
- */
-private val DOTS_BOTTOM_MARGIN = 16.dp
-private val NEXT_UP_TO_DOTS = 16.dp
+
+/** Air under the status line at the bottom of the screen. See design-spec §5.1. */
+private val STATUS_BOTTOM_MARGIN = 24.dp
+
+/** Between the actions on the pomodoro and the two switches of the screen under them. */
+private val CONTROLS_TO_TOGGLES = 16.dp
 
 /** Reserved whether or not the secondary controls are showing, so the tomato does not jump. */
 private val SECONDARY_ROW_HEIGHT = 48.dp
 
-/** Reserved the same way for the "up next" line, which is absent while ringing. */
-private val NEXT_UP_HEIGHT = 20.dp
+/**
+ * Reserved for the status line, so nothing moves when "up next" goes away while ringing or wraps to a
+ * second line beside a long cycle.
+ */
+private val STATUS_LINE_HEIGHT = 36.dp
+private val STATUS_LINE_GAP = 16.dp
+private const val NEXT_UP_MAX_LINES = 2
 
 private val BUTTON_GAP = 10.dp
+
+/** Between the two round switches: enough that they read as two, close enough to read as a pair. */
+private val TOGGLE_GAP = 28.dp
 private val CONTROL_WIDTH = 320.dp
 
 /**
@@ -103,19 +111,18 @@ private const val LANDSCAPE_TOMATO_FRACTION = 0.84f
 private val LANDSCAPE_TOMATO_MIN = 140.dp
 private val LANDSCAPE_COLUMN_GAP = 24.dp
 
-/** Replaces the elastic weight of portrait: there is no spare height to distribute. */
-private val LANDSCAPE_CONTROLS_TO_NEXT = 10.dp
+/** Between the phase label and the actions under it, in landscape. */
+private val LANDSCAPE_PHASE_TO_CONTROLS = 20.dp
+
+/** Minimum air between the blocks of the landscape column, and the whole gap when it has to stack. */
+private val LANDSCAPE_MIN_GAP = 10.dp
 
 /**
  * How the free vertical space is spent in portrait.
  *
  * [SPACE_ABOVE_WEIGHT] goes above the tomato, and the rest is split **evenly above and below the control
- * cluster**, which is what centres `PAUSAR` / `REINICIAR` / `SALTAR` in the gap between the fruit and the
- * "up next" line.
- *
- * Until 1.3 the controls hung directly off the phase label and the whole remainder piled up underneath
- * them, so on a tall phone the cluster was crammed against the tomato with a hole below it. The two
- * weights add up to the old single one, so the tomato does not move — only the controls do.
+ * cluster** — the actions and the two switches under them — which centres it in the gap between the
+ * fruit and the status line at the bottom.
  */
 private const val SPACE_ABOVE_WEIGHT = 1f
 private const val CONTROLS_SLACK_WEIGHT = 0.675f
@@ -135,9 +142,19 @@ fun TimerScreen(
         onResetClick = viewModel::onResetClick,
         onSkipClick = viewModel::onSkipClick,
         onScreenAlwaysOnClick = viewModel::onScreenAlwaysOnClick,
+        onVibrationOnlyClick = viewModel::onVibrationOnlyClick,
         modifier = modifier,
     )
 }
+
+/** Every action of the Timer screen, so the two layouts take one parameter instead of five. */
+private class TimerActions(
+    val onPrimaryClick: () -> Unit,
+    val onResetClick: () -> Unit,
+    val onSkipClick: () -> Unit,
+    val onScreenAlwaysOnClick: () -> Unit,
+    val onVibrationOnlyClick: () -> Unit,
+)
 
 @Composable
 private fun TimerContent(
@@ -146,8 +163,17 @@ private fun TimerContent(
     onResetClick: () -> Unit,
     onSkipClick: () -> Unit,
     onScreenAlwaysOnClick: () -> Unit,
+    onVibrationOnlyClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val actions = TimerActions(
+        onPrimaryClick = onPrimaryClick,
+        onResetClick = onResetClick,
+        onSkipClick = onSkipClick,
+        onScreenAlwaysOnClick = onScreenAlwaysOnClick,
+        onVibrationOnlyClick = onVibrationOnlyClick,
+    )
+
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().padding(horizontal = SCREEN_PADDING),
     ) {
@@ -168,23 +194,9 @@ private fun TimerContent(
                 KeepScreenOn(state.keepScreenOn)
 
                 if (landscape) {
-                    TimerBlockLandscape(
-                        state = state,
-                        diameter = diameter,
-                        onPrimaryClick = onPrimaryClick,
-                        onResetClick = onResetClick,
-                        onSkipClick = onSkipClick,
-                        onScreenAlwaysOnClick = onScreenAlwaysOnClick,
-                    )
+                    TimerBlockLandscape(state, diameter, actions)
                 } else {
-                    TimerBlock(
-                        state = state,
-                        diameter = diameter,
-                        onPrimaryClick = onPrimaryClick,
-                        onResetClick = onResetClick,
-                        onSkipClick = onSkipClick,
-                        onScreenAlwaysOnClick = onScreenAlwaysOnClick,
-                    )
+                    TimerBlock(state, diameter, actions)
                 }
             }
         }
@@ -195,10 +207,7 @@ private fun TimerContent(
 private fun TimerBlock(
     state: TimerUiState.Success,
     diameter: Dp,
-    onPrimaryClick: () -> Unit,
-    onResetClick: () -> Unit,
-    onSkipClick: () -> Unit,
-    onScreenAlwaysOnClick: () -> Unit,
+    actions: TimerActions,
 ) {
     val colors = phaseColorsOf(state.slotType)
     val primaryLabel = stringResource(state.primaryControl.labelRes)
@@ -215,7 +224,7 @@ private fun TimerBlock(
             colors = colors,
             contentDescription = tomatoContentDescription(state),
             // Tapping the tomato is the primary control: it is by far the biggest target on the screen.
-            onClick = onPrimaryClick,
+            onClick = actions.onPrimaryClick,
             onClickLabel = primaryLabel,
             modifier = Modifier.size(diameter),
         )
@@ -224,69 +233,36 @@ private fun TimerBlock(
         PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
 
         // Equal slack on both sides: the cluster floats in the middle of what is left between the fruit
-        // and the "up next" line instead of hanging off the phase label.
+        // and the status line instead of hanging off the phase label.
         Spacer(Modifier.weight(CONTROLS_SLACK_WEIGHT))
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(vertical = CONTROLS_MIN_GAP),
         ) {
-            TimerControls(
-                state = state,
-                primaryLabel = primaryLabel,
-                onPrimaryClick = onPrimaryClick,
-                onResetClick = onResetClick,
-                onSkipClick = onSkipClick,
-            )
+            TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
+            Spacer(Modifier.height(CONTROLS_TO_TOGGLES))
+            TimerToggles(state = state, accent = colors.bright, actions = actions)
         }
         Spacer(Modifier.weight(CONTROLS_SLACK_WEIGHT))
 
-        NextUpLine(state.nextSlot)
-
-        Spacer(Modifier.height(NEXT_UP_TO_DOTS))
-        // The cycle on the left, the screen toggle on the right: both are status of the screen, not
-        // actions on the pomodoro, so they share the bottom row instead of joining the control cluster.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CycleDots(
-                completed = state.completedInCycle,
-                current = state.cyclePosition,
-                total = state.pomodorosPerCycle,
-                accent = colors.bright,
-            )
-            ScreenAlwaysOnToggle(
-                enabled = state.screenAlwaysOn,
-                accent = colors.bright,
-                onClick = onScreenAlwaysOnClick,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-        }
-        Spacer(Modifier.height(DOTS_BOTTOM_MARGIN))
+        StatusLine(state = state, accent = colors.bright)
+        Spacer(Modifier.height(STATUS_BOTTOM_MARGIN))
     }
 }
 
 /**
- * The same block laid out as two columns, for landscape.
+ * The same block laid out as two columns, for a phone on its side.
  *
  * A phone on its side has around 370 dp of height, and the portrait column needs more than that: the
- * tomato alone eats two thirds of it, and `SALTAR` ended up off the bottom of the screen — the bug this
- * fixes. Two columns spend the width that landscape does have instead, and the tomato stays the biggest
- * thing on screen, which is the whole design.
- *
- * The right column is centred on the tomato rather than pinned to the bottom edge: the cycle dots go
- * with the controls here, because there is no "bottom of the screen" far enough away to make them read
- * as a separate status readout the way they do in portrait.
+ * tomato alone eats two thirds of it. Two columns spend the width that landscape does have instead, and
+ * the tomato stays the biggest thing on screen, which is the whole design. An open foldable, a hair
+ * wider than tall under the tabs, gets it too, with the gaps grown to its height.
  */
 @Composable
 private fun TimerBlockLandscape(
     state: TimerUiState.Success,
     diameter: Dp,
-    onPrimaryClick: () -> Unit,
-    onResetClick: () -> Unit,
-    onSkipClick: () -> Unit,
-    onScreenAlwaysOnClick: () -> Unit,
+    actions: TimerActions,
 ) {
     val colors = phaseColorsOf(state.slotType)
     val primaryLabel = stringResource(state.primaryControl.labelRes)
@@ -305,42 +281,70 @@ private fun TimerBlockLandscape(
                 fillFraction = state.fillFraction,
                 colors = colors,
                 contentDescription = tomatoContentDescription(state),
-                onClick = onPrimaryClick,
+                onClick = actions.onPrimaryClick,
                 onClickLabel = primaryLabel,
                 modifier = Modifier.size(diameter),
             )
         }
 
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        LandscapeColumn(modifier = Modifier.weight(1f).widthIn(max = CONTROL_WIDTH).fillMaxHeight()) {
             PhaseLabel(slotType = state.slotType, status = state.status, accent = colors.bright)
+            TimerControls(state = state, primaryLabel = primaryLabel, actions = actions)
+            TimerToggles(state = state, accent = colors.bright, actions = actions)
+            StatusLine(state = state, accent = colors.bright)
+        }
+    }
+}
 
-            Spacer(Modifier.height(PHASE_TO_CONTROL))
-            TimerControls(
-                state = state,
-                primaryLabel = primaryLabel,
-                onPrimaryClick = onPrimaryClick,
-                onResetClick = onResetClick,
-                onSkipClick = onSkipClick,
-            )
+/**
+ * The right half of landscape, laid out against the height of the screen rather than as a stack:
+ *
+ * - the actions (`PAUSAR` / `REINICIAR` / `SALTAR`) **centred on the height**, level with the tomato,
+ *   with the phase label just above them;
+ * - the status line **pinned to the bottom**, with the same air under it as in portrait;
+ * - the two switches **halfway** between the actions and the status line.
+ *
+ * Takes exactly four children in that order: phase, actions, switches, status. When the height is too
+ * short for that — a phone on its side — it falls back to stacking them centred with fixed gaps, which is
+ * the only arrangement that fits there.
+ */
+@Composable
+private fun LandscapeColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+        val (phase, controls, toggles, status) = measurables.map { it.measure(childConstraints) }
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val phaseGap = LANDSCAPE_PHASE_TO_CONTROLS.roundToPx()
+        val minGap = LANDSCAPE_MIN_GAP.roundToPx()
 
-            Spacer(Modifier.height(LANDSCAPE_CONTROLS_TO_NEXT))
-            NextUpLine(state.nextSlot)
+        val controlsTop = (height - controls.height) / 2
+        val controlsBottom = controlsTop + controls.height
+        val phaseTop = controlsTop - phaseGap - phase.height
+        val statusTop = height - STATUS_BOTTOM_MARGIN.roundToPx() - status.height
+        val freeBelow = statusTop - controlsBottom - toggles.height
+        val fits = phaseTop >= 0 && freeBelow >= 2 * minGap
 
-            Spacer(Modifier.height(NEXT_UP_TO_DOTS))
-            CycleDots(
-                completed = state.completedInCycle,
-                current = state.cyclePosition,
-                total = state.pomodorosPerCycle,
-                accent = colors.bright,
-            )
-            ScreenAlwaysOnToggle(
-                enabled = state.screenAlwaysOn,
-                accent = colors.bright,
-                onClick = onScreenAlwaysOnClick,
-            )
+        val tops = if (fits) {
+            listOf(phaseTop, controlsTop, controlsBottom + freeBelow / 2, statusTop)
+        } else {
+            val total = phase.height + phaseGap + controls.height + toggles.height + status.height +
+                2 * minGap
+            var y = ((height - total) / 2).coerceAtLeast(0)
+            listOf(phase, controls, toggles, status).mapIndexed { index, placeable ->
+                val top = y
+                y += placeable.height + if (index == 0) phaseGap else minGap
+                top
+            }
+        }
+
+        layout(width, height) {
+            listOf(phase, controls, toggles, status).zip(tops).forEach { (placeable, top) ->
+                placeable.placeRelative((width - placeable.width) / 2, top)
+            }
         }
     }
 }
@@ -349,9 +353,7 @@ private fun TimerBlockLandscape(
 private fun TimerControls(
     state: TimerUiState.Success,
     primaryLabel: String,
-    onPrimaryClick: () -> Unit,
-    onResetClick: () -> Unit,
-    onSkipClick: () -> Unit,
+    actions: TimerActions,
 ) {
     Column(
         modifier = Modifier.widthIn(max = CONTROL_WIDTH).fillMaxWidth(),
@@ -364,7 +366,7 @@ private fun TimerControls(
             } else {
                 R.drawable.ic_notif_play
             },
-            onClick = onPrimaryClick,
+            onClick = actions.onPrimaryClick,
             primary = true,
         )
 
@@ -379,7 +381,11 @@ private fun TimerControls(
                 enter = fadeIn(tween(CONTROL_FADE_MS)),
                 exit = fadeOut(tween(CONTROL_FADE_MS)),
             ) {
-                TimerButton(stringResource(R.string.control_reset), R.drawable.ic_notif_reset, onResetClick)
+                TimerButton(
+                    stringResource(R.string.control_reset),
+                    R.drawable.ic_notif_reset,
+                    actions.onResetClick,
+                )
             }
             AnimatedVisibility(
                 visible = state.showSkip,
@@ -387,9 +393,74 @@ private fun TimerControls(
                 enter = fadeIn(tween(CONTROL_FADE_MS)),
                 exit = fadeOut(tween(CONTROL_FADE_MS)),
             ) {
-                TimerButton(stringResource(R.string.control_skip), R.drawable.ic_notif_skip, onSkipClick)
+                TimerButton(
+                    stringResource(R.string.control_skip),
+                    R.drawable.ic_notif_skip,
+                    actions.onSkipClick,
+                )
             }
         }
+    }
+}
+
+/**
+ * The two switches of the screen: keep it on, and vibrate instead of ringing. They change how the app
+ * behaves, not the pomodoro, so they sit under the actions as small round buttons that weigh less than
+ * them, centred as a pair.
+ */
+@Composable
+private fun TimerToggles(
+    state: TimerUiState.Success,
+    accent: Color,
+    actions: TimerActions,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TOGGLE_GAP)) {
+        TimerToggleButton(
+            label = stringResource(R.string.screen_always_on_label),
+            icon = R.drawable.ic_screen_on,
+            checked = state.screenAlwaysOn,
+            accent = accent,
+            contentDescription = stringResource(R.string.a11y_screen_always_on),
+            onClick = actions.onScreenAlwaysOnClick,
+        )
+        TimerToggleButton(
+            label = stringResource(R.string.vibration_only_label),
+            icon = R.drawable.ic_vibration,
+            checked = state.vibrationOnly,
+            accent = accent,
+            contentDescription = stringResource(
+                if (state.vibrationOnlyFromSettings) {
+                    R.string.a11y_vibration_only_from_settings
+                } else {
+                    R.string.a11y_vibration_only
+                },
+            ),
+            onClick = actions.onVibrationOnlyClick,
+        )
+    }
+}
+
+/**
+ * The bottom line of the screen: what comes next and where you are in the cycle. Both are readouts, not
+ * actions, so they share one line instead of mixing with the buttons above.
+ */
+@Composable
+private fun StatusLine(
+    state: TimerUiState.Success,
+    accent: Color,
+) {
+    Row(
+        modifier = Modifier.widthIn(max = CONTROL_WIDTH).fillMaxWidth().heightIn(min = STATUS_LINE_HEIGHT),
+        horizontalArrangement = Arrangement.spacedBy(STATUS_LINE_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NextUpLine(state.nextSlot, modifier = Modifier.weight(1f))
+        CycleDots(
+            completed = state.completedInCycle,
+            current = state.cyclePosition,
+            total = state.pomodorosPerCycle,
+            accent = accent,
+        )
     }
 }
 
@@ -427,15 +498,12 @@ private fun TimerButton(
  *
  * It answers the question the old screen left hanging — what happens when this runs out — which matters
  * most right at the end of a slot. Fed by the same pure planner as the ongoing notification, so the two
- * cannot disagree about what is coming. The height is reserved so the dots below do not shift when it
- * goes away.
+ * cannot disagree about what is coming. Absent while ringing; it may wrap to a second line beside a long
+ * cycle, and the status line reserves the height for both.
  */
 @Composable
-private fun NextUpLine(nextSlot: NextSlot?) {
-    Box(
-        modifier = Modifier.height(NEXT_UP_HEIGHT),
-        contentAlignment = Alignment.Center,
-    ) {
+private fun NextUpLine(nextSlot: NextSlot?, modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.CenterStart) {
         if (nextSlot != null) {
             val text = stringResource(
                 R.string.next_up,
@@ -443,8 +511,13 @@ private fun NextUpLine(nextSlot: NextSlot?) {
                 pluralStringResource(R.plurals.settings_minutes, nextSlot.minutes, nextSlot.minutes),
             )
             // A plain Text rather than the SectionLabel component: that one fills the width for the
-            // trailing arrows of the charts, and this line has to sit centred under the tomato.
-            Text(text = text.uppercase(), style = SectionLabelStyle, color = TextMuted)
+            // trailing arrows of the charts.
+            Text(
+                text = text.uppercase(),
+                style = SectionLabelStyle,
+                color = TextMuted,
+                maxLines = NEXT_UP_MAX_LINES,
+            )
         }
     }
 }
@@ -536,6 +609,7 @@ private fun TimerScreenRunningPreview() {
             onResetClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
+            onVibrationOnlyClick = {},
         )
     }
 }
@@ -555,6 +629,7 @@ private fun TimerScreenIdlePreview() {
             onResetClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
+            onVibrationOnlyClick = {},
         )
     }
 }
@@ -575,6 +650,7 @@ private fun TimerScreenBreakPreview() {
             onResetClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
+            onVibrationOnlyClick = {},
         )
     }
 }
@@ -595,6 +671,7 @@ private fun TimerScreenRingingPreview() {
             onResetClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
+            onVibrationOnlyClick = {},
         )
     }
 }
@@ -609,6 +686,7 @@ private fun TimerScreenCompactPreview() {
             onResetClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
+            onVibrationOnlyClick = {},
         )
     }
 }
@@ -624,6 +702,23 @@ private fun TimerScreenLandscapePreview() {
             onResetClick = {},
             onSkipClick = {},
             onScreenAlwaysOnClick = {},
+            onVibrationOnlyClick = {},
+        )
+    }
+}
+
+/** An open Galaxy Fold: a hair wider than tall under the tabs, so two columns with roomier gaps. */
+@Preview(showBackground = true, backgroundColor = 0xFF000000, widthDp = 750, heightDp = 690)
+@Composable
+private fun TimerScreenFoldPreview() {
+    AquiHayTomateTheme {
+        TimerContent(
+            previewState(),
+            onPrimaryClick = {},
+            onResetClick = {},
+            onSkipClick = {},
+            onScreenAlwaysOnClick = {},
+            onVibrationOnlyClick = {},
         )
     }
 }
