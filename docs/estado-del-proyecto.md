@@ -121,6 +121,9 @@ localiza y **luego** toca; y recuerda que el onboarding tiene cuatro páginas.
 
 Por orden de valor aparente:
 
+- **Tictac (1.10.0), sin comprobar en un móvil real**: una llamada entrante, los auriculares, el gasto de
+  batería y la checklist de §10 en Android 12, 14 y 16. Los sonidos sí se escucharon en un Samsung con
+  Android 17.
 - **Cerrar §10 en dispositivo** sobre la build de Play y anotar los resultados en
   `docs/f9-verificacion-en-emulador.md`. Con la 1.2.0 hay dos cosas concretas que mirar en la build de
   Play, no en la de debug: que el modo de pantalla encendida **persista** tras cerrar y abrir —es un enum

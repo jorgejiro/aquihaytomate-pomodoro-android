@@ -18,6 +18,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ## [1.10.0] — 2026-12-22 (versionCode 16)
 
+**Enviada a Google Play el 2026-12-22**, con la captura de Ajustes de la ficha actualizada; a F-Droid, con
+el tag `v1.10.0` sobre `edb396d`, y con GitHub Release.
+
 - Tictac opcional durante el enfoque, desactivado por defecto: **Ajustes → Avisos → Tictac**. Cuatro
   sonidos: reloj de pared, reloj de pulsera, metrónomo y suave. Petición de un usuario.
 - Usa el volumen multimedia y se calla en los descansos, en silencio, en vibración, con «Solo vibración» y
