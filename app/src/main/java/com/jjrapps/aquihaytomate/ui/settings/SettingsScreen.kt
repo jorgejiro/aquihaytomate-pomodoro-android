@@ -27,6 +27,7 @@ import com.jjrapps.aquihaytomate.domain.model.AlertSound
 import com.jjrapps.aquihaytomate.domain.model.AppLanguage
 import com.jjrapps.aquihaytomate.domain.model.KeepScreenOnMode
 import com.jjrapps.aquihaytomate.domain.model.SlotType
+import com.jjrapps.aquihaytomate.domain.model.TickSound
 import com.jjrapps.aquihaytomate.domain.model.TimerSettings
 import com.jjrapps.aquihaytomate.domain.model.WidgetBackground
 import com.jjrapps.aquihaytomate.ui.common.PickerOption
@@ -95,6 +96,8 @@ fun SettingsScreen(
         onAutoStartBreakChanged = viewModel::onAutoStartBreakChanged,
         onAutoStartFocusChanged = viewModel::onAutoStartFocusChanged,
         onVibrationOnlyChanged = viewModel::onVibrationOnlyChanged,
+        onTickEnabledChanged = viewModel::onTickEnabledChanged,
+        onTickSoundSelected = viewModel::onTickSoundSelected,
         onKeepScreenOnSelected = viewModel::onKeepScreenOnSelected,
         onLiquidAnimationChanged = viewModel::onLiquidAnimationChanged,
         onOpenNotificationSettings = {
@@ -151,6 +154,8 @@ private fun SettingsContent(
     onAutoStartBreakChanged: (Boolean) -> Unit,
     onAutoStartFocusChanged: (Boolean) -> Unit,
     onVibrationOnlyChanged: (Boolean) -> Unit,
+    onTickEnabledChanged: (Boolean) -> Unit,
+    onTickSoundSelected: (TickSound) -> Unit,
     onKeepScreenOnSelected: (KeepScreenOnMode) -> Unit,
     onLiquidAnimationChanged: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
@@ -174,7 +179,12 @@ private fun SettingsContent(
                     onAutoStartBreakChanged,
                     onAutoStartFocusChanged,
                 )
-                AlertsSection(state.settings, onSheetRequested, onVibrationOnlyChanged)
+                AlertsSection(
+                    state.settings,
+                    onSheetRequested,
+                    onVibrationOnlyChanged,
+                    onTickEnabledChanged,
+                )
                 WidgetSection(state.settings, onSheetRequested)
                 AppearanceSection(state.settings, onLiquidAnimationChanged)
                 SystemSection(
@@ -198,6 +208,7 @@ private fun SettingsContent(
                 onFocusAlertRepeatsSelected = onFocusAlertRepeatsSelected,
                 onBreakAlertRepeatsSelected = onBreakAlertRepeatsSelected,
                 onVibrationSecondsSelected = onVibrationSecondsSelected,
+                onTickSoundSelected = onTickSoundSelected,
                 onKeepScreenOnSelected = onKeepScreenOnSelected,
                 onWidgetBackgroundSelected = onWidgetBackgroundSelected,
                 onLanguageSelected = onLanguageSelected,
@@ -282,6 +293,7 @@ private fun AlertsSection(
     settings: TimerSettings,
     onSheetRequested: (SettingsSheet) -> Unit,
     onVibrationOnlyChanged: (Boolean) -> Unit,
+    onTickEnabledChanged: (Boolean) -> Unit,
 ) {
     Section(stringResource(R.string.settings_section_alerts)) {
         // First, because it overrides the two sounds below: on, they are kept but none of them plays.
@@ -325,6 +337,21 @@ private fun AlertsSection(
             value = vibrationLabel(settings.vibrationSeconds),
             onClick = { onSheetRequested(SettingsSheet.VibrationSeconds) },
         )
+        Divider()
+        SettingsToggleRow(
+            label = stringResource(R.string.settings_tick),
+            sublabel = stringResource(R.string.settings_tick_sublabel),
+            checked = settings.tickEnabled,
+            onCheckedChange = onTickEnabledChanged,
+        )
+        if (settings.tickEnabled) {
+            Divider()
+            SettingsRow(
+                label = stringResource(R.string.settings_tick_sound),
+                value = stringResource(settings.tickSound.labelRes),
+                onClick = { onSheetRequested(SettingsSheet.TickSound) },
+            )
+        }
     }
 }
 
@@ -454,6 +481,7 @@ private fun Sheets(
     onFocusAlertRepeatsSelected: (Int) -> Unit,
     onBreakAlertRepeatsSelected: (Int) -> Unit,
     onVibrationSecondsSelected: (Int) -> Unit,
+    onTickSoundSelected: (TickSound) -> Unit,
     onKeepScreenOnSelected: (KeepScreenOnMode) -> Unit,
     onWidgetBackgroundSelected: (WidgetBackground) -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
@@ -552,6 +580,17 @@ private fun Sheets(
             onDismiss = onDismiss,
         )
 
+        SettingsSheet.TickSound -> ValuePickerSheet(
+            title = stringResource(R.string.settings_tick_sound),
+            hint = stringResource(R.string.settings_alert_sound_hint),
+            options = TickSound.entries.map { PickerOption(it, stringResource(it.labelRes)) },
+            selected = state.settings.tickSound,
+            onSelect = onTickSoundSelected,
+            onDismiss = onDismiss,
+            stayOpen = true,
+            doneLabel = stringResource(R.string.action_done),
+        )
+
         SettingsSheet.KeepScreenOn -> ValuePickerSheet(
             title = stringResource(R.string.settings_keep_screen_on),
             hint = stringResource(R.string.settings_keep_screen_on_hint),
@@ -638,6 +677,8 @@ private fun SettingsScreenPreview() {
             onAutoStartBreakChanged = {},
             onAutoStartFocusChanged = {},
             onVibrationOnlyChanged = {},
+            onTickEnabledChanged = {},
+            onTickSoundSelected = {},
             onKeepScreenOnSelected = {},
             onSendFeedback = {},
             onLiquidAnimationChanged = {},

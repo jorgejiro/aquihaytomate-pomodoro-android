@@ -1,0 +1,5 @@
+Tictac: activa en Ajustes el sonido de un reloj mientras te concentras, con cuatro sonidos a elegir. Viene desactivado.
+
+Se calla en los descansos, durante las llamadas y con el móvil en silencio o vibración.
+
+Sin cuentas, sin nube, sin anuncios y sin seguimiento.

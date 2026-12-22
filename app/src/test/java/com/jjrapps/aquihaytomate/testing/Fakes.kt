@@ -6,12 +6,15 @@ import com.jjrapps.aquihaytomate.domain.model.DayStats
 import com.jjrapps.aquihaytomate.domain.model.FocusSession
 import com.jjrapps.aquihaytomate.domain.model.KeepScreenOnMode
 import com.jjrapps.aquihaytomate.domain.model.SlotType
+import com.jjrapps.aquihaytomate.domain.model.TickSound
 import com.jjrapps.aquihaytomate.domain.model.TimerSettings
 import com.jjrapps.aquihaytomate.domain.model.TimerState
 import com.jjrapps.aquihaytomate.domain.model.WidgetBackground
 import com.jjrapps.aquihaytomate.domain.repository.AlertPlayer
 import com.jjrapps.aquihaytomate.domain.repository.ChargingMonitor
 import com.jjrapps.aquihaytomate.domain.repository.SettingsRepository
+import com.jjrapps.aquihaytomate.domain.repository.SoundEnvironment
+import com.jjrapps.aquihaytomate.domain.repository.SoundEnvironmentMonitor
 import com.jjrapps.aquihaytomate.domain.repository.StatsRepository
 import com.jjrapps.aquihaytomate.domain.repository.TimerAlarmScheduler
 import com.jjrapps.aquihaytomate.domain.repository.TimerNotifier
@@ -184,6 +187,14 @@ class FakeSettingsRepository(initial: TimerSettings = TimerSettings()) : Setting
 
     override suspend fun setLanguage(language: AppLanguage) {
         flow.value = flow.value.copy(language = language)
+    }
+
+    override suspend fun setTickEnabled(enabled: Boolean) {
+        flow.value = flow.value.copy(tickEnabled = enabled)
+    }
+
+    override suspend fun setTickSound(sound: TickSound) {
+        flow.value = flow.value.copy(tickSound = sound)
     }
 
     override suspend fun setLiquidAnimationEnabled(enabled: Boolean) {
@@ -369,6 +380,19 @@ class FakeChargingMonitor(initial: Boolean = false) : ChargingMonitor {
 
     fun set(charging: Boolean) {
         flow.value = charging
+    }
+}
+
+class FakeSoundEnvironmentMonitor(
+    initial: SoundEnvironment = SoundEnvironment(),
+) : SoundEnvironmentMonitor {
+
+    private val flow = MutableStateFlow(initial)
+
+    override val environment: Flow<SoundEnvironment> = flow.asStateFlow()
+
+    fun set(environment: SoundEnvironment) {
+        flow.value = environment
     }
 }
 

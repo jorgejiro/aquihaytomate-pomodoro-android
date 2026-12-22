@@ -71,6 +71,8 @@ Todo dibujado con Compose `Canvas`. **Sin librería de gráficos** — ver `docs
 | **Sonido al terminar el descanso** | **Cuenco tibetano** | los mismos cinco |
 | **Repetir ese sonido** (al terminar el descanso) | **2 veces** | 1–10 |
 | **Duración de la vibración** | **5 s** | 0 (= desactivada) – 30 |
+| **Tictac** (durante el enfoque) | desactivado | — |
+| **Sonido del tictac** | Reloj de pared | `clock`, `watch`, `metronome`, `soft` |
 | **Mantener pantalla encendida** (en la pantalla Temporizador) | **Mientras carga** | Nunca / Mientras carga / Siempre |
 | Objetivo diario de pomodoros | 8 | 1–24 |
 | Fondo del widget | **Transparente** | Sólido / Transparente |
@@ -108,6 +110,7 @@ En la última página los permisos son **filas con su estado escrito** (`Pendien
 - **El sonido se puede repetir de 1 a 10 veces seguidas**, con **un ajuste por cada extremo del slot** igual que el sonido —`TimerSettings.alertRepeatsFor`—, y por defecto **dos veces** en los dos extremos —era una sola hasta la 1.3.1—, que es lo que pregunta la última página del onboarding. Encadenado sin hueco: una repetición tiene que leerse como una alerta más larga, no como dos. **La cadena se cuenta, nunca se usa `isLooping`**: un bucle es ilimitado y lo único que lo pararía —este proceso— es justo lo que el sistema puede matar a mitad de alerta, así que sería la versión sonora del bug de la vibración infinita.
 - **Vibración de duración configurable en segundos**, por defecto 5 s, en pulsos de 400 ms con huecos de 250 ms.
 - Respeta modo silencio y No molestar.
+- **Tictac opcional durante el enfoque**, desactivado por defecto, con cuatro sonidos y al volumen multimedia. Lo repite el mezclador de audio, no un `delay` por segundo. Ver `docs/decisions/020-*`.
 - **La alerta la toca la app, no el canal de notificación.** Ver `docs/decisions/004-alerta-propia-en-vez-de-sonido-de-canal.md`.
 - **La notificación de fin de slot está hecha para llegar al reloj emparejado** con sus dos acciones —empezar el siguiente y descartar—, y es la única que no va marcada como silenciosa. Ver `docs/decisions/011-*`.
 
@@ -227,6 +230,7 @@ app/
           TimerStateDataSource.kt      # Flow<TimerState> + write() atómico
         system/
           ChargingMonitorImpl.kt       # sticky BATTERY_CHANGED + POWER_CONNECTED/DISCONNECTED
+          SoundEnvironmentMonitorImpl.kt # modo de timbre + llamada en curso
         repository/
           SettingsRepositoryImpl.kt
           StatsRepositoryImpl.kt
@@ -242,6 +246,7 @@ app/
           PeriodStats.kt
           StreakInfo.kt
           AlertSound.kt                # enum con id estable + @RawRes + @StringRes
+          TickSound.kt                 # enum de los sonidos del tictac
           KeepScreenOnMode.kt          # NEVER / WHILE_CHARGING / ALWAYS, con la regla pura
         repository/
           SettingsRepository.kt
@@ -250,7 +255,9 @@ app/
           TimerAlarmScheduler.kt       # interfaz: arm(deadline) / cancel()
           TimerServiceController.kt    # interfaz: start() / stop()
           AlertPlayer.kt               # interfaz: play(sound, vibrationSeconds)
+          TickPlayer.kt                # interfaz: play(sound, durationMs) / stop()
           ChargingMonitor.kt           # interfaz: Flow<Boolean> de enchufado
+          SoundEnvironmentMonitor.kt   # interfaz: Flow de timbre y llamada
         render/
           TomatoGeometry.kt            # PURO: superficie del líquido, compartido app ↔ widget
         usecase/
@@ -258,6 +265,7 @@ app/
           SlotPlanner.kt               # PURO: planNextSlot, ciclo de N pomodoros
           DayRollover.kt               # PURO: si un temporizador parado es de un día ya cerrado
           AlertPolicy.kt               # PURO: decide sonido/vibración según ringer + DND
+          TickPolicy.kt                # PURO: si suena el tictac y con qué sonido
           VibrationPatterns.kt         # PURO: waveform finito de N segundos
           StatsAggregation.kt          # PURO: días → semanas/meses con WeekFields
           StreakCalculator.kt          # PURO: racha actual y mejor racha
@@ -268,6 +276,7 @@ app/
           RestartCycleUseCase.kt       # vuelve a 1/4 a mano, con el temporizador parado
           StartFreshDayUseCase.kt      # barre el ciclo que quedó de un día anterior
           ObserveTimerStateUseCase.kt · ObserveSettingsUseCase.kt
+          ObserveTickUseCase.kt        # el tictac que toca ahora mismo, o ninguno
           GetTodayStatsUseCase.kt · GetPeriodStatsUseCase.kt · GetStreakUseCase.kt
       timer/
         PomodoroTimerService.kt        # FGS specialUse: wakelock acotado + delay + notificación
@@ -280,6 +289,8 @@ app/
       alert/
         AlertPlayerImpl.kt             # MediaPlayer USAGE_ALARM + VibratorManager
         SoundCatalog.kt                # AlertSound → R.raw; único sitio con los ids
+        TickPlayerImpl.kt              # AudioTrack estático en bucle contado
+        TickSynth.kt                   # PURO: sintetiza los sonidos del tictac
       ui/
         theme/          Color.kt · Type.kt · Shape.kt · Theme.kt   (solo esquema oscuro)
         common/         LiquidTomato · LiquidCountdown · PhaseLabel · TextControl · CycleDots

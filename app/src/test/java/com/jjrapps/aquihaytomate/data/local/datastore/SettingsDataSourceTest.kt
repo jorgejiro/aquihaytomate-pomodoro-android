@@ -3,6 +3,8 @@ package com.jjrapps.aquihaytomate.data.local.datastore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.jjrapps.aquihaytomate.domain.model.TickSound
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -11,6 +13,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,5 +65,22 @@ class SettingsDataSourceTest {
 
         source.setAutoStartBreak(true)
         assertTrue(source.current().autoStartBreak)
+    }
+
+    @Test
+    fun `ticking is off until the user turns it on`() = runTest {
+        assertFalse(source.current().tickEnabled)
+
+        source.setTickEnabled(true)
+        assertTrue(source.current().tickEnabled)
+    }
+
+    @Test
+    fun `the chosen tick is kept and an unknown one falls back to the default`() = runTest {
+        source.setTickSound(TickSound.METRONOME)
+        assertEquals(TickSound.METRONOME, source.current().tickSound)
+
+        dataStore.edit { it[stringPreferencesKey("tick_sound")] = "gone" }
+        assertEquals(TickSound.DEFAULT, source.current().tickSound)
     }
 }

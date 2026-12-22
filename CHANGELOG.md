@@ -16,6 +16,14 @@ reutilizar ni bajando la versión.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.10.0] — 2026-12-22 (versionCode 16)
+
+- Tictac opcional durante el enfoque, desactivado por defecto: **Ajustes → Avisos → Tictac**. Cuatro
+  sonidos: reloj de pared, reloj de pulsera, metrónomo y suave. Petición de un usuario.
+- Usa el volumen multimedia y se calla en los descansos, en silencio, en vibración, con «Solo vibración» y
+  durante una llamada. Decisión en `docs/decisions/020-el-tictac-lo-repite-el-mezclador.md`.
+- El subtítulo de «Solo vibración» aclara que ese modo quita todos los sonidos.
+
 ## [1.9.0] — 2026-12-21 (versionCode 15)
 
 **Enviada a Google Play el 2026-12-21**, sin capturas nuevas; a F-Droid, con el tag `v1.9.0` sobre

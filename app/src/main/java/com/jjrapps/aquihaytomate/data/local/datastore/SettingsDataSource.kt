@@ -10,6 +10,7 @@ import com.jjrapps.aquihaytomate.domain.model.AlertSound
 import com.jjrapps.aquihaytomate.domain.model.AppLanguage
 import com.jjrapps.aquihaytomate.domain.model.KeepScreenOnMode
 import com.jjrapps.aquihaytomate.domain.model.SlotType
+import com.jjrapps.aquihaytomate.domain.model.TickSound
 import com.jjrapps.aquihaytomate.domain.model.TimerSettings
 import com.jjrapps.aquihaytomate.domain.model.WidgetBackground
 import com.jjrapps.aquihaytomate.di.SettingsPreferences
@@ -115,6 +116,10 @@ class SettingsDataSource @Inject constructor(
         count.coerceIn(TimerSettings.ALERT_REPEATS_RANGE)
     }
 
+    suspend fun setTickEnabled(enabled: Boolean) = edit(Keys.TICK_ENABLED) { enabled }
+
+    suspend fun setTickSound(sound: TickSound) = edit(Keys.TICK_SOUND) { sound.id }
+
     suspend fun setWidgetBackground(background: WidgetBackground) =
         edit(Keys.WIDGET_BACKGROUND) { background.id }
 
@@ -177,6 +182,8 @@ class SettingsDataSource @Inject constructor(
                 .coerceIn(TimerSettings.VIBRATION_SECONDS_RANGE),
             vibrationOnly = this[Keys.VIBRATION_ONLY] ?: defaults.vibrationOnly,
             vibrationOnlySession = this[Keys.VIBRATION_ONLY_SESSION] ?: defaults.vibrationOnlySession,
+            tickEnabled = this[Keys.TICK_ENABLED] ?: defaults.tickEnabled,
+            tickSound = TickSound.fromId(this[Keys.TICK_SOUND]),
             // El interruptor que fue este ajuste solo se lee cuando estaba encendido, y entonces vale
             // ALWAYS: era literalmente lo que hacía. Apagado no se traduce a NEVER, porque respondía a
             // otra pregunta —«no apagues nunca la pantalla»— y decir que no a esa no es decir que no a
@@ -234,6 +241,8 @@ class SettingsDataSource @Inject constructor(
         val VIBRATION_SECONDS = intPreferencesKey("vibration_seconds")
         val VIBRATION_ONLY = booleanPreferencesKey("vibration_only")
         val VIBRATION_ONLY_SESSION = booleanPreferencesKey("vibration_only_session")
+        val TICK_ENABLED = booleanPreferencesKey("tick_enabled")
+        val TICK_SOUND = stringPreferencesKey("tick_sound")
         val KEEP_SCREEN_ON = stringPreferencesKey("keep_screen_on_mode")
 
         /**

@@ -10,9 +10,11 @@ import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import com.jjrapps.aquihaytomate.domain.model.TimerState
 import com.jjrapps.aquihaytomate.domain.model.TimerStatus
+import com.jjrapps.aquihaytomate.domain.repository.TickPlayer
 import com.jjrapps.aquihaytomate.domain.repository.TimerStateRepository
 import com.jjrapps.aquihaytomate.domain.time.ElapsedRealtimeSource
 import com.jjrapps.aquihaytomate.domain.usecase.CompleteSlotUseCase
+import com.jjrapps.aquihaytomate.domain.usecase.ObserveTickUseCase
 import com.jjrapps.aquihaytomate.domain.usecase.TimerMath
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.Clock
@@ -21,8 +23,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -49,6 +53,10 @@ class PomodoroTimerService : Service() {
 
     @Inject lateinit var completeSlot: CompleteSlotUseCase
 
+    @Inject lateinit var observeTick: ObserveTickUseCase
+
+    @Inject lateinit var tickPlayer: TickPlayer
+
     @Inject lateinit var notificationFactory: TimerNotificationFactory
 
     @Inject lateinit var clock: Clock
@@ -57,6 +65,7 @@ class PomodoroTimerService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var countdownJob: Job? = null
+    private var tickJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -67,6 +76,8 @@ class PomodoroTimerService : Service() {
 
         countdownJob?.cancel()
         countdownJob = scope.launch { runCountdown() }
+        // Kept across restarts of the countdown: it follows the state by itself.
+        if (tickJob == null) tickJob = scope.launch { runTick() }
 
         // START_NOT_STICKY: a sticky restart would revive us with a null intent and no context. We would
         // rather be gone and let reconcile() repair the state when the app or the widget comes back.
@@ -127,6 +138,27 @@ class PomodoroTimerService : Service() {
             if (timerStateRepository.current().status != TimerStatus.RUNNING) {
                 stopSelf()
                 return
+            }
+        }
+    }
+
+    /**
+     * Ticks once per second while the policy asks for it. The coroutine only starts and stops the player;
+     * the beat is the audio hardware's, so this adds no per-second wake-up.
+     */
+    private suspend fun runTick() {
+        observeTick().collectLatest { tick ->
+            if (tick == null) return@collectLatest
+            try {
+                val remainingMs =
+                    TimerMath.remainingMs(tick.state, clock.millis(), elapsedRealtime.millis())
+                // Up to the next whole second of the countdown, so the tick lands with the figure.
+                val untilNextSecondMs = remainingMs % 1_000L
+                delay(untilNextSecondMs)
+                tickPlayer.play(tick.sound, durationMs = remainingMs - untilNextSecondMs)
+                awaitCancellation()
+            } finally {
+                tickPlayer.stop()
             }
         }
     }

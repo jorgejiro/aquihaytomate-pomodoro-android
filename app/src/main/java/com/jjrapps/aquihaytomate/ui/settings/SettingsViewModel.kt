@@ -7,17 +7,23 @@ import com.jjrapps.aquihaytomate.domain.model.AlertSound
 import com.jjrapps.aquihaytomate.domain.model.AppLanguage
 import com.jjrapps.aquihaytomate.domain.model.KeepScreenOnMode
 import com.jjrapps.aquihaytomate.domain.model.SlotType
+import com.jjrapps.aquihaytomate.domain.model.TickSound
 import com.jjrapps.aquihaytomate.domain.model.WidgetBackground
 import com.jjrapps.aquihaytomate.domain.repository.AlertPlayer
 import com.jjrapps.aquihaytomate.domain.repository.SettingsRepository
+import com.jjrapps.aquihaytomate.domain.repository.SoundEnvironmentMonitor
+import com.jjrapps.aquihaytomate.domain.repository.TickPlayer
 import com.jjrapps.aquihaytomate.domain.repository.TimerAlarmScheduler
 import com.jjrapps.aquihaytomate.domain.usecase.ObserveSettingsUseCase
+import com.jjrapps.aquihaytomate.domain.usecase.ObserveTickUseCase
+import com.jjrapps.aquihaytomate.domain.usecase.TickPolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -27,6 +33,9 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val alarmScheduler: TimerAlarmScheduler,
     private val alertPlayer: AlertPlayer,
+    private val tickPlayer: TickPlayer,
+    private val observeTick: ObserveTickUseCase,
+    private val soundEnvironmentMonitor: SoundEnvironmentMonitor,
 ) : ViewModel() {
 
     private val openSheet = MutableStateFlow<SettingsSheet?>(null)
@@ -121,6 +130,7 @@ class SettingsViewModel @Inject constructor(
     /** Corta la escucha al cerrar el selector, para que no siga sonando por encima de la app. */
     fun onSheetDismissed() {
         alertPlayer.stop()
+        tickPlayer.stop()
         openSheet.value = null
     }
 
@@ -148,6 +158,27 @@ class SettingsViewModel @Inject constructor(
         settingsRepository.setVibrationOnly(enabled)
     }
 
+    fun onTickEnabledChanged(enabled: Boolean) = update {
+        settingsRepository.setTickEnabled(enabled)
+    }
+
+    /**
+     * Plays a few seconds of the chosen tick, unless a pomodoro is already ticking: the service switches
+     * to the new sound by itself and the two would overlap.
+     */
+    fun onTickSoundSelected(sound: TickSound) = update {
+        settingsRepository.setTickSound(sound)
+        val alreadyTicking = observeTick().first() != null
+        val welcome = TickPolicy.isWelcome(soundEnvironmentMonitor.environment.first())
+        if (!alreadyTicking && welcome && openSheet.value == SettingsSheet.TickSound) {
+            tickPlayer.play(sound, durationMs = TICK_PREVIEW_MS)
+        }
+    }
+
+    override fun onCleared() {
+        tickPlayer.stop()
+    }
+
     fun onKeepScreenOnSelected(mode: KeepScreenOnMode) = update {
         settingsRepository.setKeepScreenOn(mode)
     }
@@ -167,5 +198,6 @@ class SettingsViewModel @Inject constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val TICK_PREVIEW_MS = 4_000L
     }
 }

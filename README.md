@@ -89,6 +89,7 @@ No accounts. No cloud. No ads. No tracking. All your data stays on your phone.
   the slot**, so finishing a Pomodoro doesn't sound like finishing a break.
 - Repeat the sound 1–10 times in a row, so you hear it from the next room.
 - **Vibration duration configurable in seconds** (5 s by default, up to 30 s).
+- Optional ticking while you focus, with four sounds. Off by default.
 - Plays on the alarm volume and respects silent mode and Do Not Disturb.
 - The end-of-slot notification reaches your paired **smartwatch**, with actions to start the next slot
   or dismiss.

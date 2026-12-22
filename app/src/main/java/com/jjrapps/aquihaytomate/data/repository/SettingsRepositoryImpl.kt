@@ -5,6 +5,7 @@ import com.jjrapps.aquihaytomate.domain.model.AlertSound
 import com.jjrapps.aquihaytomate.domain.model.AppLanguage
 import com.jjrapps.aquihaytomate.domain.model.KeepScreenOnMode
 import com.jjrapps.aquihaytomate.domain.model.SlotType
+import com.jjrapps.aquihaytomate.domain.model.TickSound
 import com.jjrapps.aquihaytomate.domain.model.TimerSettings
 import com.jjrapps.aquihaytomate.domain.model.WidgetBackground
 import com.jjrapps.aquihaytomate.domain.repository.SettingsRepository
@@ -53,6 +54,10 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setVibrationOnlySession(enabled: Boolean) =
         dataSource.setVibrationOnlySession(enabled)
+
+    override suspend fun setTickEnabled(enabled: Boolean) = dataSource.setTickEnabled(enabled)
+
+    override suspend fun setTickSound(sound: TickSound) = dataSource.setTickSound(sound)
 
     override suspend fun toggleKeepScreenOnAlways() = dataSource.toggleKeepScreenOnAlways()
 

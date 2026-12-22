@@ -117,7 +117,10 @@
     <string name="settings_vibration">Vibración</string>
     <string name="settings_vibration_off">Desactivada</string>
     <string name="settings_vibration_only">Solo vibración</string>
-    <string name="settings_vibration_only_sublabel">Sin sonido al acabar cada fase, solo vibración</string>
+    <string name="settings_vibration_only_sublabel">Sin sonidos, solo vibración al acabar cada fase</string>
+    <string name="settings_tick">Tictac</string>
+    <string name="settings_tick_sublabel">Durante el pomodoro, al volumen multimedia</string>
+    <string name="settings_tick_sound">Sonido del tictac</string>
     <string name="settings_widget_background">Fondo</string>
     <string name="settings_liquid_animation">Animación del líquido</string>
     <string name="settings_liquid_animation_sublabel">El nivel sigue bajando de todas formas</string>
@@ -174,6 +177,12 @@
     <string name="onboarding_alerts_focus">Al terminar el pomodoro</string>
     <string name="onboarding_alerts_break">Al terminar el descanso</string>
 
+    <!-- Ticking sounds -->
+    <string name="tick_sound_clock">Reloj de pared</string>
+    <string name="tick_sound_watch">Reloj de pulsera</string>
+    <string name="tick_sound_metronome">Metrónomo</string>
+    <string name="tick_sound_soft">Suave</string>
+
     <!-- Alert sounds -->
     <string name="sound_silent">Silencio</string>
     <string name="sound_bell">Campana</string>
@@ -218,6 +227,11 @@
     <!-- Changelog -->
     <string name="changelog_title">Novedades</string>
     <string name="changelog_current_badge">Actual</string>
+
+    <string-array name="changelog_1_10_0">
+        <item>Tictac: activa en Ajustes el sonido de un reloj mientras te concentras, con cuatro sonidos a elegir. Viene desactivado.</item>
+        <item>Se calla en los descansos, durante las llamadas y con el móvil en silencio o vibración.</item>
+    </string-array>
 
     <string-array name="changelog_1_9_0">
         <item>Nuevo ciclo: después de tocar Reiniciar, un botón en el mismo sitio te devuelve al primer pomodoro del ciclo.</item>
