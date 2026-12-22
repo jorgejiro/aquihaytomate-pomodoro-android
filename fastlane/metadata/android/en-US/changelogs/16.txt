@@ -1,0 +1,5 @@
+Ticking: turn on a clock tick while you focus in Settings, with four sounds to choose from. It is off by default.
+
+It stays quiet during breaks, on calls, and when your phone is on silent or vibrate.
+
+No accounts, no cloud, no ads, no tracking.

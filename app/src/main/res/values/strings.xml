@@ -231,6 +231,11 @@
     <string name="changelog_title">What\'s new</string>
     <string name="changelog_current_badge">Current</string>
 
+    <string-array name="changelog_1_10_0">
+        <item>Ticking: turn on a clock tick while you focus in Settings, with four sounds to choose from. It is off by default.</item>
+        <item>It stays quiet during breaks, on calls, and when your phone is on silent or vibrate.</item>
+    </string-array>
+
     <string-array name="changelog_1_9_0">
         <item>New cycle: after you tap Reset, a button in the same spot takes you back to the first pomodoro of the cycle.</item>
         <item>Your statistics are kept when you start a new cycle.</item>

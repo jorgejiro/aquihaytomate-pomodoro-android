@@ -228,6 +228,11 @@
     <string name="changelog_title">Novedades</string>
     <string name="changelog_current_badge">Actual</string>
 
+    <string-array name="changelog_1_10_0">
+        <item>Tictac: activa en Ajustes el sonido de un reloj mientras te concentras, con cuatro sonidos a elegir. Viene desactivado.</item>
+        <item>Se calla en los descansos, durante las llamadas y con el móvil en silencio o vibración.</item>
+    </string-array>
+
     <string-array name="changelog_1_9_0">
         <item>Nuevo ciclo: después de tocar Reiniciar, un botón en el mismo sitio te devuelve al primer pomodoro del ciclo.</item>
         <item>Tus estadísticas se conservan al empezar un ciclo nuevo.</item>
