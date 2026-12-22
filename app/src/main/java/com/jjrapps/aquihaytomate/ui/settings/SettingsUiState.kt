@@ -13,6 +13,7 @@ sealed interface SettingsSheet {
     data object FocusAlertRepeats : SettingsSheet
     data object BreakAlertRepeats : SettingsSheet
     data object VibrationSeconds : SettingsSheet
+    data object TickSound : SettingsSheet
     data object KeepScreenOn : SettingsSheet
     data object WidgetBackground : SettingsSheet
     data object Language : SettingsSheet

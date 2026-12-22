@@ -1,14 +1,18 @@
 package com.jjrapps.aquihaytomate.di
 
 import com.jjrapps.aquihaytomate.alert.AlertPlayerImpl
+import com.jjrapps.aquihaytomate.alert.TickPlayerImpl
 import com.jjrapps.aquihaytomate.data.repository.SettingsRepositoryImpl
 import com.jjrapps.aquihaytomate.data.repository.StatsRepositoryImpl
 import com.jjrapps.aquihaytomate.data.repository.TimerStateRepositoryImpl
 import com.jjrapps.aquihaytomate.data.system.ChargingMonitorImpl
+import com.jjrapps.aquihaytomate.data.system.SoundEnvironmentMonitorImpl
 import com.jjrapps.aquihaytomate.domain.repository.AlertPlayer
 import com.jjrapps.aquihaytomate.domain.repository.ChargingMonitor
 import com.jjrapps.aquihaytomate.domain.repository.SettingsRepository
+import com.jjrapps.aquihaytomate.domain.repository.SoundEnvironmentMonitor
 import com.jjrapps.aquihaytomate.domain.repository.StatsRepository
+import com.jjrapps.aquihaytomate.domain.repository.TickPlayer
 import com.jjrapps.aquihaytomate.domain.repository.TimerAlarmScheduler
 import com.jjrapps.aquihaytomate.domain.repository.TimerNotifier
 import com.jjrapps.aquihaytomate.domain.repository.TimerServiceController
@@ -45,6 +49,16 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAlertPlayer(impl: AlertPlayerImpl): AlertPlayer
+
+    @Binds
+    @Singleton
+    abstract fun bindSoundEnvironmentMonitor(
+        impl: SoundEnvironmentMonitorImpl,
+    ): SoundEnvironmentMonitor
+
+    /** Unscoped on purpose: the service and the preview in Settings each own a player. */
+    @Binds
+    abstract fun bindTickPlayer(impl: TickPlayerImpl): TickPlayer
 
     @Binds
     @Singleton

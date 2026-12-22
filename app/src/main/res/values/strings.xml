@@ -115,7 +115,10 @@
     <string name="settings_vibration">Vibration</string>
     <string name="settings_vibration_off">Off</string>
     <string name="settings_vibration_only">Vibration only</string>
-    <string name="settings_vibration_only_sublabel">No sound when a phase ends, just vibration</string>
+    <string name="settings_vibration_only_sublabel">No sounds, just vibration when a phase ends</string>
+    <string name="settings_tick">Ticking</string>
+    <string name="settings_tick_sublabel">While a pomodoro runs, at media volume</string>
+    <string name="settings_tick_sound">Ticking sound</string>
     <string name="settings_widget_background">Background</string>
     <string name="settings_liquid_animation">Liquid animation</string>
     <string name="settings_liquid_animation_sublabel">The level keeps dropping either way</string>
@@ -171,6 +174,12 @@
     <string name="onboarding_alerts_body">The alert can play several times in a row, so the end of a slot does not go past you.</string>
     <string name="onboarding_alerts_focus">When a pomodoro ends</string>
     <string name="onboarding_alerts_break">When a break ends</string>
+
+    <!-- Ticking sounds -->
+    <string name="tick_sound_clock">Wall clock</string>
+    <string name="tick_sound_watch">Wristwatch</string>
+    <string name="tick_sound_metronome">Metronome</string>
+    <string name="tick_sound_soft">Soft</string>
 
     <!-- Alert sounds -->
     <string name="sound_silent">Silent</string>

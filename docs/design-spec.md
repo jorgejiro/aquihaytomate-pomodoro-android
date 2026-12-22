@@ -356,6 +356,8 @@ Fila estándar: **52 dp** de alto, padding horizontal 16 dp. Etiqueta `rowLabel`
 │ │ Repetir ese sonido               │ │
 │ │ Sin poder ignorarlo   1 vez    › │ │  independiente del de arriba
 │ │ Vibración                  5 s › │ │  0 s = desactivada
+│ │ Tictac                     [○ ]  │ │  desactivado por defecto
+│ │ Sonido del tictac        Reloj › │ │  solo si está activado
 │ └──────────────────────────────────┘ │
 │  WIDGET                              │
 │ ┌──────────────────────────────────┐ │

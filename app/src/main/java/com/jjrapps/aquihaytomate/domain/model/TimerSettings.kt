@@ -43,6 +43,9 @@ data class TimerSettings(
      * slot that ends after Android has quietly killed the process in the background still honours it.
      */
     val vibrationOnlySession: Boolean = false,
+    /** Whether a running pomodoro ticks like a clock. Off by default. See `TickPolicy`. */
+    val tickEnabled: Boolean = false,
+    val tickSound: TickSound = TickSound.DEFAULT,
     /** When the Timer screen holds the display awake. Plugged in by default; see [KeepScreenOnMode]. */
     val keepScreenOn: KeepScreenOnMode = KeepScreenOnMode.DEFAULT,
     val dailyGoal: Int = DEFAULT_DAILY_GOAL,

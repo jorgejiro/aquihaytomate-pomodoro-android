@@ -117,7 +117,10 @@
     <string name="settings_vibration">Vibración</string>
     <string name="settings_vibration_off">Desactivada</string>
     <string name="settings_vibration_only">Solo vibración</string>
-    <string name="settings_vibration_only_sublabel">Sin sonido al acabar cada fase, solo vibración</string>
+    <string name="settings_vibration_only_sublabel">Sin sonidos, solo vibración al acabar cada fase</string>
+    <string name="settings_tick">Tictac</string>
+    <string name="settings_tick_sublabel">Durante el pomodoro, al volumen multimedia</string>
+    <string name="settings_tick_sound">Sonido del tictac</string>
     <string name="settings_widget_background">Fondo</string>
     <string name="settings_liquid_animation">Animación del líquido</string>
     <string name="settings_liquid_animation_sublabel">El nivel sigue bajando de todas formas</string>
@@ -173,6 +176,12 @@
     <string name="onboarding_alerts_body">El aviso puede sonar varias veces seguidas, para asegurar que no se te pasa cuando termina cada fase.</string>
     <string name="onboarding_alerts_focus">Al terminar el pomodoro</string>
     <string name="onboarding_alerts_break">Al terminar el descanso</string>
+
+    <!-- Ticking sounds -->
+    <string name="tick_sound_clock">Reloj de pared</string>
+    <string name="tick_sound_watch">Reloj de pulsera</string>
+    <string name="tick_sound_metronome">Metrónomo</string>
+    <string name="tick_sound_soft">Suave</string>
 
     <!-- Alert sounds -->
     <string name="sound_silent">Silencio</string>

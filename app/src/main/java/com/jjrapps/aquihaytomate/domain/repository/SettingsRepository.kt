@@ -4,6 +4,7 @@ import com.jjrapps.aquihaytomate.domain.model.AlertSound
 import com.jjrapps.aquihaytomate.domain.model.AppLanguage
 import com.jjrapps.aquihaytomate.domain.model.KeepScreenOnMode
 import com.jjrapps.aquihaytomate.domain.model.SlotType
+import com.jjrapps.aquihaytomate.domain.model.TickSound
 import com.jjrapps.aquihaytomate.domain.model.TimerSettings
 import com.jjrapps.aquihaytomate.domain.model.WidgetBackground
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +43,10 @@ interface SettingsRepository {
 
     /** Vibration only from the Timer screen: cleared on the next cold launch. */
     suspend fun setVibrationOnlySession(enabled: Boolean)
+
+    suspend fun setTickEnabled(enabled: Boolean)
+
+    suspend fun setTickSound(sound: TickSound)
 
     /**
      * Switches [KeepScreenOnMode.ALWAYS] on or off from the Timer screen, remembering the mode it replaces.
